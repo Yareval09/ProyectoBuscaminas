@@ -1,5 +1,6 @@
-from modelo.juego.Juego import Juego
-from modelo.tablero.Coordenada import Coordenada
+from src.modelo.juego.Juego import Juego
+from src.modelo.tablero.Coordenada import Coordenada
+from src.modelo.dificultad.ConfiguracionDificultad import ConfiguracionDificultad
 
 class ControladorJuego:
 
@@ -8,7 +9,7 @@ class ControladorJuego:
         self.juego = juego
 
     # Creacion de la partida nueva
-    def nueva_partida(self, dificultad) -> None:
+    def nueva_partida(self, dificultad: ConfiguracionDificultad) -> None:
         self.juego.nueva_partida(dificultad)
 
     # Acciones del jugador
