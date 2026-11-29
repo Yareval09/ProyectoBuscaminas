@@ -1,6 +1,9 @@
 from .EstadoJuego import EstadoJuego
 from ..eventos.EventoJuego import EventoJuego
 from ..eventos.Observador import Observador
+from ..dificultad.ConfiguracionDificultad import ConfiguracionDificultad
+from ..tablero.Coordenada import Coordenada
+
 
 class Juego:
     
@@ -40,7 +43,7 @@ class Juego:
             observador.actualizar(evento)
 
     # Creacion de una nueva partida
-    def nueva_partida(self, dificultad) -> None:
+    def nueva_partida(self, dificultad: ConfiguracionDificultad) -> None:
         tablero = self.constructor_tablero.construir(dificultad)
         self.temporizador.reiniciar()
         self.tablero = tablero
@@ -48,8 +51,8 @@ class Juego:
         self.estado = EstadoJuego.SIN_INICIAR
         self.notificar_observadores(EventoJuego.NUEVA_PARTIDA)
 
-    # Validacion de la parida
-    def _jugada_valida(self, coordenada) -> bool:
+    # Validacion de la partida
+    def _jugada_valida(self, coordenada: Coordenada) -> bool:
         return (self.tablero is not None
                  and not self.estado.esta_terminada()
                  and self.tablero.contiene(coordenada))
@@ -62,27 +65,24 @@ class Juego:
             self.notificar_observadores(EventoJuego.PARTIDA_INICIADA)
 
     # Descubrimiento de casillas
-    def descubrir_casilla(self, coordenada) -> None:
+    def descubrir_casilla(self, coordenada: Coordenada) -> None:
         if not self._jugada_valida(coordenada):
-                return
+            return
 
-        casilla = self.tablero.obtener_casilla(coordenada)
-        if not casilla.esta_cubierta():
+        casilla = self.tablero.casilla(coordenada)
+        if not casilla.puede_descubrirse():
             return
     
         self._iniciar_partida()
 
         # Derrota al descubrir mina
-        if casilla.tiene_mina():
+        if casilla.tiene_mina:
             casilla.descubrir()
             self._finalizar_partida(EstadoJuego.PERDIDA)
             return
 
         # Expansion de casillas vacias
-        if casilla.obtener_minas_adyacentes() == 0:
-            self.expansion.expandir(self.tablero, coordenada)
-        else:
-            casilla.descubrir
+        self.expansion.expandir(self.tablero, coordenada)
 
         # Validacion de victoria
         if self.evaluador_victoria.hay_victoria(self.tablero):
@@ -90,14 +90,18 @@ class Juego:
         else:
             self.notificar_observadores(EventoJuego.CASILLA_DESCUBIERTA)
 
-        # Colocacion de banderas
-        def alternar_bandera(self, coordenada) -> None:
-            if not (casilla.esta_cubierta() or casilla.tiene_bandera()):
-                return
+    # Colocacion de banderas
+    def alternar_bandera(self, coordenada: Coordenada) -> None:
+        if not self._jugada_valida(coordenada):
+            return
 
-            self.iniciar_partida()
-            casilla.alternar_bandera()
-            self.notificar_observadores(EventoJuego.BANDERA_MODIFICADA)
+        casilla = self.tablero.casilla(coordenada)
+        if not casilla.estado.puede_alternar_bandera():
+            return
+
+        self._iniciar_partida()
+        casilla.alternar_bandera()
+        self.notificar_observadores(EventoJuego.BANDERA_MODIFICADA)
 
     # Fin de la partida
     def _finalizar_partida(self, estado: EstadoJuego) -> None:
