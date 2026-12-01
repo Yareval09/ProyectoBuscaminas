@@ -13,6 +13,7 @@ class Juego:
         self.observadores = []
         self.tablero = None
         self.dificultad = None
+        self.minas_colocadas = False
         self.constructor_tablero = constructor_tablero
         self.expansion = expansion
         self.temporizador = temporizador
@@ -48,6 +49,7 @@ class Juego:
         self.temporizador.reiniciar()
         self.tablero = tablero
         self.dificultad = dificultad
+        self.minas_colocadas = False
         self.estado = EstadoJuego.SIN_INICIAR
         self.notificar_observadores(EventoJuego.NUEVA_PARTIDA)
 
@@ -56,6 +58,27 @@ class Juego:
         return (self.tablero is not None
                  and not self.estado.esta_terminada()
                  and self.tablero.contiene(coordenada))
+
+    # Colocacion de las minas en el primer clic (el primer clic siempre es seguro)
+    def _colocar_minas(self, coordenada: Coordenada) -> None:
+        tablero_anterior = self.tablero
+
+        # Se protege la casilla pulsada y sus vecinas, asi la casilla pulsada
+        # queda con 0 minas alrededor y siempre se abre una zona
+        zona_segura = {coordenada, *tablero_anterior.vecinas(coordenada)}
+        try:
+            tablero = self.constructor_tablero.construir(self.dificultad, zona_segura)
+        except ValueError:
+            # Si no caben las minas fuera de la zona, solo se protege la casilla pulsada
+            tablero = self.constructor_tablero.construir(self.dificultad, {coordenada})
+
+        # Se conservan las banderas que el jugador puso antes del primer clic
+        for posicion in tablero_anterior.coordenadas():
+            if tablero_anterior.casilla(posicion).tiene_bandera:
+                tablero.casilla(posicion).alternar_bandera()
+
+        self.tablero = tablero
+        self.minas_colocadas = True
 
     # Inicio del temporizador
     def _iniciar_partida(self) -> None:
@@ -72,7 +95,12 @@ class Juego:
         casilla = self.tablero.casilla(coordenada)
         if not casilla.puede_descubrirse():
             return
-    
+
+        # Primer clic: ahora se colocan las minas (el tablero se reemplaza)
+        if not self.minas_colocadas:
+            self._colocar_minas(coordenada)
+            casilla = self.tablero.casilla(coordenada)
+
         self._iniciar_partida()
 
         # Derrota al descubrir mina
