@@ -359,15 +359,253 @@ Lo sugerido por la IA: crear un objeto de la clase `ColocacionAleatoria` y pasá
 
 Nada.
 
+### Prompt 16: Plan de trabajo
+
+**Herramienta:**
+
+Gemini
+
+**Prompt usado:**
+
+> Te paso el resumen del proyecto. ¿Qué debo hacer primero y cuánto tiempo tardaría? Además, ¿la colocación de minas debe asegurar que el tablero se pueda ganar?
+
+**¿Por qué se usó la herramienta?**
+
+Para decidir por dónde empezar, calcular cuánto tiempo reservar para nuestras clases y aclarar una duda de diseño sobre la colocación de las minas.
+
+**Qué se aceptó tal cual:**
+
+- El orden de trabajo que propuso.
+
+- La aclaración de que, según las reglas del juego, las minas se colocan al azar sin garantizar que el tablero sea resoluble.
+
+**Qué se corrigió o descartó, y por qué:**
+
+Se corrigieron los nombres de métodos que traía el resumen del proyecto, después de leer el código real de `Tablero.py` y `Casilla.py` (ver "Casos en que el modelo de lenguaje se equivocó").
+
+### Prompt 17: `ConfiguracionDificultad`
+
+**Herramienta:**
+
+Gemini
+
+**Prompt usado:**
+
+> Explícame qué debe hacer la clase `ConfiguracionDificultad`, no cómo hacerla.
+
+
+**¿Por qué se usó la herramienta?**
+
+Queríamos entender qué responsabilidad tenía la clase para escribirla por nuestra cuenta, sin recibir el código hecho.
+
+**Qué se aceptó tal cual:**
+
+- Usar `@dataclass(frozen=True)` para que la configuración sea inmutable.
+
+- Validar los datos con `__post_init__`.
+
+**Qué se corrigió o descartó, y por qué:**
+
+- El primer intento copiaba los métodos de `Coordenada` y usaba campos distintos a los que espera `Juego`. Se reescribió con los campos `filas`, `columnas`, `minas` y `nombre`, con sus reglas de validación.
+
+- Se quitó `order=True`, porque no tenía sentido ordenar configuraciones.
+
+### Prompt 18: `NivelesDificultad`
+
+**Herramienta:**
+
+Gemini
+
+**Prompt usado:**
+
+> Te paso mi versión de `NivelesDificultad`. ¿Está terminada?
+
+**¿Por qué se usó la herramienta?**
+
+Para saber si la clase estaba completa y detectar qué le faltaba o fallaba.
+
+**Qué se aceptó tal cual:**
+
+- Usar un diccionario como catálogo de niveles.
+
+- Las versiones corregidas de los métodos `listar` y `registrar`.
+
+**Qué se corrigió o descartó, y por qué:**
+
+- La primera versión no guardaba nada: usaba `if/elif` en lugar de un diccionario.
+
+- Se corrigieron varios errores de sintaxis y de lógica: llaves en vez de paréntesis, comillas en la clave del diccionario, una clave repetida que sobrescribía "Facil", `self.niveles` en vez de `self._niveles` y `=` en vez de `in`.
+
+**Decisión propia:**
+
+`registrar` rechaza los nombres repetidos en lugar de sobrescribirlos.
+
+### Prompt 19: `ColocacionMinas` y `ColocacionAleatoria` (patrón Strategy)
+
+**Herramienta:**
+
+Gemini
+
+**Prompt usado:**
+
+> Te paso mis intentos de `ColocacionMinas` y `ColocacionAleatoria`. ¿Qué está fallando?
+
+**¿Por qué se usó la herramienta?**
+
+Las dos clases no funcionaban y no encontrábamos el error.
+
+**Qué se aceptó tal cual:**
+
+El método final de `ColocacionAleatoria`, con `random.sample` sobre `list(tablero.coordenadas())`.
+
+**Qué se corrigió o descartó, y por qué:**
+
+- En `ColocacionMinas`: había un `import` copiado de `Observador`, los parámetros estaban escritos al revés (`int: CantidadMinas`), el método estaba en camelCase y faltaba un parámetro.
+
+- En `ColocacionAleatoria`: `random.sample` no tenía el segundo argumento, no se colocaba ninguna mina, sobraba un `import` de `NivelesDificultad` y el ciclo estaba fuera del método.
+
+**Decisión del equipo:**
+
+La clase se llama `ColocacionMinas`, no `EstrategiaColocacionMinas`.
+
+**Verificación:**
+
+Con 10 minas en un tablero de 9×9, `total_minas` fue 10.
+
+### Prompt 20: `ConstructorTablero`
+
+**Herramienta:**
+
+Gemini
+
+**Prompt usado:**
+
+> Te paso mi intento de `ConstructorTablero`; estoy perdido.
+
+**¿Por qué se usó la herramienta?**
+
+No sabíamos cómo armar el tablero ni cómo calcular las minas vecinas de cada casilla.
+
+**Qué se aceptó tal cual:**
+
+Las cinco líneas del ciclo que cuenta las minas vecinas.
+
+**Qué se corrigió o descartó, y por qué:**
+
+- Se pasaba `columnas` dos veces en vez de `filas`.
+
+- Se usaba `tablero._estrategia` en lugar de `self._estrategia`.
+
+- Se pasaba `NivelesDificultad` en lugar de `configuracion.minas`.
+
+- La clase heredaba de `ColocacionMinas` sin deber hacerlo.
+
+- Se había pegado por error el código de `NivelesDificultad` en ese archivo.
+
+**Verificación:**
+
+El nivel Difícil dio un tablero de 16×30 con 99 minas.
+
+### Prompt 21: `EvaluadorVictoria`
+
+**Herramienta:**
+
+Gemini
+
+**Prompt usado:**
+
+> Te paso mi versión de `EvaluadorVictoria`, hecha con un ciclo. ¿Bastaría con restar las minas de las casillas descubiertas?
+
+
+**¿Por qué se usó la herramienta?**
+
+Para saber si una comparación sencilla era suficiente para detectar la victoria, en lugar de recorrer el tablero.
+
+**Qué se aceptó tal cual:**
+
+Comparar `total_descubiertas` con `total_casillas - total_minas`. La línea final se escribió con ayuda de Copilot, y se entendió por qué `==` compara y no asigna.
+
+**Qué se corrigió o descartó, y por qué:**
+
+- Se descartó el primer intento (un ciclo con `return True`), porque daba una victoria falsa.
+
+- Se descartó agregar un método `hay_derrota`, porque `Juego` termina la partida antes de llamar al evaluador.
+
+### Prompt 22: `Temporizador`
+
+**Herramienta:**
+
+Copilot y Gemini
+
+**Prompt usado:**
+
+> Te paso el borrador que me sugirió Copilot, que solo cambia una bandera. ¿Qué le falta para que cuente segundos?
+
+**¿Por qué se usó la herramienta?**
+
+El borrador autocompletado no contaba el tiempo y necesitábamos saber qué faltaba para que lo hiciera.
+
+**Qué se aceptó tal cual:**
+
+El hilo con `daemon=True`, que usa `threading.Event` y `wait(1)` para contar cada segundo.
+
+**Qué se corrigió o descartó, y por qué:**
+
+- El primer intento usaba `target=self._segundos`, que es un número y no una función, tenía dos métodos `iniciar` y el método `reiniciar` usaba `clear()` en lugar de `set()`. Se corrigió con un método `_contar` y una revisión de `is_alive()` para no crear dos hilos.
+
+- Se descartó la versión de Gemini, que usaba un callback `al_actualizar`, porque queríamos escribirla nosotros y la conexión con `Juego` no estaba acordada con el equipo.
+
+**Verificación:**
+
+Una prueba a mano imprimió 3, 3 y 0: cuenta los segundos, conserva el valor al detener y vuelve a 0 al reiniciar.
+
+### Prompt 23: Comentarios, docstrings y pruebas unitarias
+
+**Herramienta:**
+
+Gemini
+
+**Prompt usado:**
+
+> Dame mi código con comentarios y escríbeme las pruebas unitarias de mis clases.
+
+
+**¿Por qué se usó la herramienta?**
+
+Para documentar el código y tener pruebas unitarias del motor, que forman parte de la evaluación.
+
+**Qué se aceptó tal cual:**
+
+- Los comentarios y docstrings.
+
+- Los archivos de `tests/`, incluida `ColocacionFija`, una estrategia que pone las minas en coordenadas fijas para poder hacer pruebas deterministas.
+
+**Qué se corrigió o descartó, y por qué:**
+
+Se ejecutaron con `python3 -m unittest discover -s tests -t . -v`.
+
+*completar: resultado de la ejecución y qué se corrigió si algo falló.*
+
+
+
+
+
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+## Casos en que el modelo de lenguaje se equivocó
+
+1. **Nombres de métodos que no existían.** El resumen del proyecto y la primera respuesta del modelo usaban `obtener_casilla` y `esta_descubierta()` como método. En el código real es `tablero.casilla(...)`, y `esta_descubierta` es una propiedad (sin paréntesis). Se detectó al leer `Tablero.py` y `Casilla.py`.
+
+2. **Temporizador sin hilo (Copilot).** El esqueleto autocompletado solo cambiaba una bandera: `iniciar()` nunca creaba un hilo, así que el reloj no contaba. Se detectó al revisar el código y se confirmó con la prueba a mano.
+
+3. **Nombre de clase presentado como obligatorio.** El modelo insistió en `EstrategiaColocacionMinas`, que viene del resumen del equipo. Se revisó el PDF del profesor, que no lo exige, y se dejó `ColocacionMinas`, que es el nombre acordado por el equipo.
+
 
 
 
 --------------------------------------------------------------------------------------------------------------------
-
-
-
-
-
 
 ## Explicación código
 
