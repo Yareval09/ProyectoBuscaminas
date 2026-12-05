@@ -811,19 +811,42 @@ Para actualizar el tablero se obtienen la casilla, el botón y el texto de cada 
 
 - `filas` y `columnas`: guardan el tamaño del tablero que se está mostrando.
 
+- `tema`: guarda la configuración visual y los colores de la interfaz.
+
+- `tablero`: guarda el tablero que se está mostrando.
+
+- `mostrar minas`: indica si deben mostrarse las minas
+
+-  `Habilitado` :Indica si el tablero permite recibir interacciones.
+
+- `modo_bandera` : guarda el estado del modo de colocación de banderas.
+
+- `contenedor` : Es el frame donde se colocan y organizan los botones.
+
 **Métodos:**
 
 - `__init__(master, controlador)`: crea el panel y guarda el controlador.
 
-- `actualizar_tablero(tablero, mostrar_minas, habilitado)`: actualiza el texto y el estado de cada botón según las casillas del tablero.
+- `actualizar_tablero(tablero, mostrar_minas, habilitado)`: actualiza el texto, color  y el estado de cada botón según las casillas del tablero.
 
 - `_crear_botones(filas, columnas)`: crea un botón por cada posición del tablero y asocia los eventos de clic.
 
 - `_obtener_texto(casilla, mostrar_minas)`: determina qué texto aparece en una casilla según si tiene mina, bandera o está cubierta.
 
+- `_obtener_colores(casilla, mostrar_minas)`: determina los colores de fondo y texto de cada casilla.
+
 - `_clic_derecho(evento, fila, columna)`: avisa al controlador de que se pulsó el botón derecho.
 
 - `_coordenada(fila, columna)`: convierte los índices en una `Coordenada` del modelo.
+
+- `aplicar_tema(tema)`: aplica los colores y estilos del tema visual.
+
+- `_ajustar_tamano(evento)`: ajusta el tamaño y la distribución del tablero cuando cambia el tamaño del panel.
+
+- `_clic_izquierdo(fila, columna)`: comprueba si el tablero está habilitado. Si está seleccionado el modo bandera, avisa al controlador mediante `clic_derecho`; de lo contrario, utiliza `clic_izquierdo`.
+
+- `establecer_modo(bandera)`: establece si está seleccionado el modo de colocar banderas.
+
 
 **Relación con otras clases:**
 
@@ -849,13 +872,29 @@ Esta clase se encarga de mostrar la información del estado actual de la partida
 
 - `boton_reiniciar`: botón para empezar una nueva partida.
 
+- `tema`: guarda la configuración visual y los colores de la interfaz.
+
+- `estado_actual`: guarda el estado actual de la partida.
+
+- `tarjetas`: guarda los tres contenedores donde se organizan los indicadores.
+
+- `etiquetas`: guarda las etiquetas que identifican cada indicador.
+
+- `barra_reinicio`: guarda el contenedor donde se coloca el botón de reinicio.
+
+
 **Métodos:**
 
+- `__init__(master, controlador, barra_reinicio=None)` : crea el panel, las etiquetas, las tarjetas y el botón de reinicio, además de organizar los elementos y aplicar el tema visual.
 - `establecer_dificultad(dificultad)`: almacena la dificultad.
 
 - `actualizar_estado(estado, tiempo, minas_restantes)`: actualiza las etiquetas de estado, tiempo y minas restantes.
 
 - `_reiniciar()`: se comunica con el controlador para iniciar una nueva partida.
+
+- `aplicar_tema(tema)`: aplica los colores y estilos del tema visual a los elementos del panel.
+
+- `_color_estado()`: determina el color del indicador según el estado actual de la partida.
 
 **Relación con otras clases:**
 
@@ -927,7 +966,7 @@ Se define un método `_cambiar_dificultad`, que se conecta al menú, y un métod
 
 - `seleccion`: `StringVar` que almacena el nombre del nivel elegido, con el nivel fácil como valor inicial.
 
-- `menu`: menú desplegable (`OptionMenu`) con los nombres de los niveles.
+- `menu`: menú desplegable con los nombres de los niveles.
 
 **Métodos:**
 
@@ -936,6 +975,8 @@ Se define un método `_cambiar_dificultad`, que se conecta al menú, y un métod
 - `_cambiar_dificultad(nombre)`: se ejecuta al elegir una opción del menú. Obtiene la configuración del nivel, se la pasa al panel de estado y le pide al controlador una nueva partida.
 
 - `obtener_dificultad()`: devuelve la configuración del nivel que está seleccionado.
+
+- `aplicar_tema(tema)`: modifica los colores y estilos del panel, la etiqueta y el menú desplegable según el tema visual recibido.
 
 **Relación con otras clases:**
 
@@ -989,9 +1030,37 @@ Esta clase crea la ventana principal: le coloca el título "Buscaminas", define 
 
 - `presentador`: objeto de `PresentadorJuego` que actualiza la interfaz cuando cambia el modelo.
 
+- `tema_actual`: almacena el tema visual seleccionado.
+
+- `boton_reiniciar`: referencia al botón de reinicio creado en PanelEstado.
+
+- `barra`: contenedor superior donde se colocan el título y el botón de reinicio.
+
+- `titulo`: etiqueta que muestra el nombre del juego.
+
+- `opciones`: contenedor donde se organizan los selectores de dificultad y tema.
+
+- `nombre_tema`: variable que almacena el nombre del tema seleccionado.
+
+- `selector_tema`: menú que permite elegir el tema visual.
+
+- `etiqueta_tema`: etiqueta que identifica el selector de tema.
+
+- `modos`: contenedor donde se colocan los botones para elegir el modo de interacción.
+
+- `boton_descubrir`: botón para seleccionar el modo de descubrir casillas.
+
+- `boton_bandera:` botón para seleccionar el modo de colocar banderas
+
 **Métodos:**
 
 - `__init__(controlador, juego)`: configura la ventana, crea y coloca los componentes, guarda la dificultad inicial en el panel de estado y le pide al controlador la primera partida.
+
+ - `cambiar_tema(nombre)`: obtiene el tema seleccionado mediante `obtener_tema(nombre)`, actualiza la variable que almacena su nombre y llama a `aplicar_tema()` para actualizar los colores de la interfaz.
+
+ - `aplicar_tema()`: aplica los colores del tema actual a la ventana principal, sus contenedores, etiquetas y botones. También solicita a PanelEstado, SelectorDificultad y PanelTablero que apliquen el mismo tema. Finalmente, actualiza la apariencia de los botones según el modo de interacción seleccionado.
+
+ - `_cambiar_modo(bandera)`: cambia el modo de interacción del tablero mediante `establecer_modo()` de PanelTablero. Si bandera es verdadero, se selecciona el modo de colocar banderas; si es falso, se selecciona el modo de descubrir casillas. También actualiza los colores de los botones para indicar cuál modo está seleccionado.
 
 **Relación con otras clases:**
 
