@@ -1,0 +1,784 @@
+# Reporte de uso de modelos de lenguaje
+
+**Proyecto:** Buscaminas con interfaz gráfica (Programación Orientada a Objetos)
+
+## Parte 1: Diseño y arquitectura
+
+### Prompt 1: Análisis de diseño antes de programar
+
+**Herramienta:**
+
+Claude
+
+**Prompt usado:**
+
+> Estoy desarrollando un proyecto de Programación Orientada a Objetos que consiste en implementar el Buscaminas con interfaz gráfica. Antes de generar cualquier código, necesito únicamente un análisis de diseño y arquitectura.
+>
+> Quiero que compares Java y Python, que propongas las clases necesarias (sin código, sin atributos ni métodos), que plantees una arquitectura MVC, que analices qué patrones de diseño serían adecuados (sin agregarlos artificialmente) y que entregues un diagrama conceptual textual de clases, una lista de clases imprescindibles y otra de opcionales. Debe cubrir tableros fácil, medio y difícil, minas aleatorias, estados de casilla (cubierta, descubierta y con bandera), expansión automática de casillas vacías, victoria y derrota, temporizador, reinicio e interfaz basada en eventos del ratón.
+>
+> Prioriza un diseño limpio, extensible y mantenible, de modo que se puedan añadir nuevos niveles de dificultad, nuevas estrategias para colocar minas y otras interfaces gráficas sin modificar el motor del juego.
+
+**¿Por qué se usó la herramienta?**
+
+El enunciado del proyecto dice que el enfoque principal es el diseño: el motor debe estar separado de la interfaz y se deben aplicar patrones justificados. Queríamos contrastar una propuesta de arquitectura y de patrones antes de escribir código, para no descubrir problemas de separación entre motor e interfaz cuando ya estuviera todo hecho.
+
+**Qué se aceptó tal cual:**
+
+- La separación Modelo / Vista / Controlador y la regla de que `modelo/` no importe nada de la interfaz.
+
+- Los patrones propuestos y su justificación: Strategy para colocar minas, Observer para avisar a la vista, State para los estados de casilla y de partida, Builder para armar el tablero y Facade para el motor (`Juego`).
+
+**Qué se corrigió o descartó, y por qué:**
+
+- La recomendación de usar Java se descartó después de plantear el criterio de practicidad y rapidez (ver Prompt 2).
+
+### Prompt 2: Elección de lenguaje y biblioteca gráfica
+
+**Herramienta:**
+
+Claude
+
+**Prompt usado:**
+
+> Entonces, ¿qué recomiendas más, Java o Python? No es obligatorio hacerlo con ninguno de los dos; por simple practicidad y rapidez, ¿qué recomiendas?
+
+
+**¿Por qué se usó la herramienta?**
+
+El primer análisis se inclinaba por Java por su rigor de diseño, pero el lenguaje no era obligatorio y buscábamos rapidez. Pedimos una recomendación con ese nuevo criterio.
+
+**Qué se aceptó tal cual:**
+
+Usar Python con Tkinter, que viene incluido con Python y cubre eventos de ratón y temporizador sin dependencias adicionales.
+
+**Qué se corrigió o descartó, y por qué:**
+
+- Se descartó Java, que era la recomendación de la primera respuesta, porque el criterio pasó a ser la rapidez y no el rigor de los tipos.
+
+### Prompt 3: El primer clic podía ser una mina
+
+**Herramienta:**
+
+Claude
+
+**Prompt usado:**
+
+> Mientras lo probaba, encontré algunos problemas: a veces, al descubrir la primera casilla, no se descubren casillas alrededor, y también puede pasar que el primer clic caiga en una mina; no sé si eso debería poder ocurrir.
+
+Después se pegó el código de `Juego.py`:
+
+> Este es el código de `Juego`, ¿qué hay que cambiar?
+
+**¿Por qué se usó la herramienta?**
+
+Era un error de diseño que no encontrábamos a simple vista: las minas se colocaban al empezar la partida, antes de que el jugador hiciera clic.
+
+**Qué se aceptó tal cual:**
+
+- El diagnóstico: el primer clic debe ser siempre seguro, y para que además se abra una zona hay que proteger la casilla pulsada y sus vecinas.
+
+- La solución en `Juego`: colocar las minas en el primer clic, conservar las banderas puestas antes y, si no caben las minas fuera de la zona protegida, proteger solo la casilla pulsada.
+
+**Qué se corrigió o descartó, y por qué:**
+
+- No se cambió la regla del temporizador: poner una bandera sigue iniciando la partida, como estaba en nuestro código original.
+
+### Prompt 4: Orden para diseñar las clases
+
+**Herramienta:**
+
+ChatGPT
+
+**Prompt usado:**
+
+> Busco crear un juego de Buscaminas. Me tocaron las siguientes clases, con estas tareas:
+>
+> - `PresentadorJuego`: implementa `ObservadorJuego`, recibe los eventos del motor y actualiza `PanelTablero`, `PanelEstado` y `FinPartida`.
+>
+> - `FinPartida`: anuncia la victoria o la derrota y ofrece reiniciar el juego.
+>
+> - `SelectorDificultad`: lista los `NivelesDificultad` y avisa al controlador cuando se elige uno.
+>
+> - `PanelEstado`: muestra el tiempo transcurrido, las minas restantes y el botón de reinicio.
+>
+> - `PanelTablero`: dibuja la cuadrícula y captura los clics del ratón.
+>
+> - `VentanaPrincipal`: ventana que contiene el panel de estado arriba, el tablero en el centro y el selector de dificultad.
+>
+> - `Main`: crea las piezas y las conecta entre sí.
+>
+> Para evitar complicar demasiado todo, ¿en qué orden me recomiendas diseñar las clases?
+
+**¿Por qué se usó la herramienta?**
+
+Queríamos evitar depender de clases que aún no hubieran sido diseñadas, y no sabíamos por cuál empezar.
+
+**Qué se aceptó tal cual:**
+
+El orden sugerido para diseñar las clases.
+
+**Qué se corrigió o descartó, y por qué:**
+
+Nada.
+
+### Prompt 5: Cómo se enlazan las clases
+
+**Herramienta:**
+
+ChatGPT
+
+**Prompt usado:**
+
+> ¿Cómo se enlazan estas clases? Me refiero a qué métodos llamamos de cada clase, y así.
+
+**¿Por qué se usó la herramienta?**
+
+Queríamos una noción general de cómo interactuarían las clases y de cómo se unirían entre sí.
+
+**Qué se aceptó tal cual:**
+
+Toda la explicación.
+
+**Qué se corrigió o descartó, y por qué:**
+
+Nada.
+
+### Prompt 6: Elementos de Tkinter necesarios para el proyecto
+
+**Herramienta:**
+
+ChatGPT
+
+**Prompt usado:**
+
+> Muéstrame los elementos necesarios de Tkinter para este proyecto.
+
+**¿Por qué se usó la herramienta?**
+
+Era una explicación para recordar cómo funciona Tkinter.
+
+**Qué se aceptó tal cual:**
+
+La respuesta completa.
+
+**Qué se corrigió o descartó, y por qué:**
+
+Nada. Como la respuesta estaba enfocada en el Buscaminas, todo resultó útil.
+
+### Prompt 7: Cómo crear cada casilla del tablero
+
+**Herramienta:**
+
+ChatGPT
+
+**Prompt usado:**
+
+> ¿Cómo podría crear cada cuadro del Buscaminas?
+
+**¿Por qué se usó la herramienta?**
+
+No sabíamos cómo representar cada casilla del tablero en la ventana.
+
+**Qué se aceptó tal cual:**
+
+- El consejo de manejar cada casilla como un botón, con el método `_crear_botones`.
+
+- Una función auxiliar, `_click_derecho`, para detectar el clic derecho, que complementó la parte donde habíamos definido cómo detectarlo.
+
+**Qué se corrigió o descartó, y por qué:**
+
+Nada en ese momento.
+
+### Prompt 8: Cómo crear una etiqueta para mostrar el tiempo
+
+**Herramienta:**
+
+ChatGPT
+
+**Prompt usado:**
+
+> ¿Cómo creo un botón en Tkinter? En este caso, por ejemplo, quiero que me enseñe el tiempo.
+
+**¿Por qué se usó la herramienta?**
+
+Necesitaba un ejemplo de cómo crear una etiqueta para mostrar el tiempo transcurrido.
+
+**Qué se aceptó tal cual:**
+
+El ejemplo completo, que usé como base para las demás etiquetas del panel.
+
+**Qué se corrigió o descartó, y por qué:**
+
+Nada.
+
+### Prompt 9: Cómo distribuir las etiquetas en el panel
+
+**Herramienta:**
+
+ChatGPT
+
+**Prompt usado:**
+
+> ¿Cómo distribuyo las etiquetas en el panel? Serían las etiquetas de tiempo, minas y estado, además del botón de reiniciar.
+
+**¿Por qué se usó la herramienta?**
+
+Solo necesitaba saber cómo colocarlas en el panel y qué poner en los parámetros del método `.pack()`.
+
+**Qué se aceptó tal cual:**
+
+La respuesta completa.
+
+**Qué se corrigió o descartó, y por qué:**
+
+Nada.
+
+### Prompt 10: Explicación de un fragmento del código de un compañero
+
+**Herramienta:**
+
+ChatGPT
+
+**Prompt usado:**
+
+> ¿Puedes explicarme esta parte del código de mi compañero?
+
+Se pegó el `__init__` de `NivelesDificultad`, que guarda en un diccionario la configuración de cada nivel: fácil (9x9 con 10 minas), medio (16x16 con 40 minas) y difícil (16x30 con 99 minas).
+
+**¿Por qué se usó la herramienta?**
+
+Esa parte del código generó algo de confusión y necesitaba entender cómo funcionaba para usarla desde la interfaz.
+
+**Qué se aceptó tal cual:**
+
+Toda la explicación.
+
+**Qué se corrigió o descartó, y por qué:**
+
+Nada.
+
+### Prompt 11: Menú de selección de dificultad
+
+**Herramienta:**
+
+ChatGPT
+
+**Prompt usado:**
+
+> ¿Cómo creo un menú de selección de dificultad con Tkinter?
+
+**¿Por qué se usó la herramienta?**
+
+Para obtener lo necesario para crear el menú de selección.
+
+**Qué se aceptó tal cual:**
+
+La respuesta, que dio lo necesario para crear el menú.
+
+**Qué se corrigió o descartó, y por qué:**
+
+Nada.
+
+### Prompt 12: Guardar la dificultad seleccionada
+
+**Herramienta:**
+
+ChatGPT
+
+**Prompt usado:**
+
+> ¿Cómo puedo guardar la opción de dificultad que es seleccionada y que, de la misma manera, establezca la dificultad base en fácil? Estoy pensando en conectarla a un botón de selección de dificultad.
+
+**¿Por qué se usó la herramienta?**
+
+Esa necesidad apareció como una sugerencia en la respuesta de la consulta anterior, pero no supimos implementarla, así que pedimos más información.
+
+**Qué se aceptó tal cual:**
+
+La sugerencia de usar `StringVar` para guardar la opción elegida y fijar el nivel fácil como valor inicial.
+
+**Qué se corrigió o descartó, y por qué:**
+
+Nada.
+
+### Prompt 13: Cómo funciona StringVar
+
+**Herramienta:**
+
+ChatGPT
+
+**Prompt usado:**
+
+> No entiendo bien cómo funciona `StringVar`; explícamelo de nuevo, por favor.
+
+**¿Por qué se usó la herramienta?**
+
+No habíamos comprendido bien el funcionamiento de esta variable, así que volvimos a preguntar.
+
+### Prompt 14: Ventana de victoria o derrota
+
+**Herramienta:**
+
+ChatGPT
+
+**Prompt usado:**
+
+> ¿Cómo creo la ventana que indica que ganaste o perdiste en el juego?
+
+**¿Por qué se usó la herramienta?**
+
+Necesitábamos una ventana aparte que anunciara el resultado de la partida.
+
+**Qué se aceptó tal cual:**
+
+La recomendación de usar `Toplevel`, que genera una ventana secundaria. La consideramos una respuesta válida.
+
+**Qué se corrigió o descartó, y por qué:**
+
+Se rechazó la sugerencia de permitir que el usuario modifique el tamaño de la ventana, porque no le vimos sentido a que se pueda cambiar el tamaño de la ventana de victoria.
+
+### Prompt 15: Colocación aleatoria de las minas
+
+**Herramienta:**
+
+ChatGPT
+
+**Prompt usado:**
+
+> ¿Cómo hago que las minas se coloquen aleatoriamente?
+
+**¿Por qué se usó la herramienta?**
+
+Necesitábamos saber cómo conectar la colocación aleatoria de las minas con la construcción del tablero.
+
+**Qué se aceptó tal cual:**
+
+Lo sugerido por la IA: crear un objeto de la clase `ColocacionAleatoria` y pasárselo al constructor del tablero.
+
+**Qué se corrigió o descartó, y por qué:**
+
+Nada.
+
+
+
+
+--------------------------------------------------------------------------------------------------------------------
+
+
+
+
+
+
+## Explicación código
+
+### `Coordenada`
+
+**Archivo:**
+
+`coordenada.py`
+
+**Explicación breve del código:**
+
+Esta clase representa una posición del tablero mediante una fila y una columna. Está definida con `dataclass` en modo inmutable (`frozen=True`), por lo que una coordenada no se puede modificar una vez creada. También es ordenable (`order=True`): se compara primero por fila y luego por columna.
+
+Al crearse, comprueba que la fila y la columna sean números enteros y que no sean negativos. No conoce el tamaño del tablero, así que no puede saber si una posición cae fuera de él; eso lo valida `Tablero`.
+
+**Atributos:**
+
+- `fila`: número de fila de la posición.
+
+- `columna`: número de columna de la posición.
+
+**Métodos:**
+
+- `__post_init__()`: se ejecuta al crear la coordenada y valida que la fila y la columna sean enteros no negativos. Lanza `TypeError` si no son enteros y `ValueError` si son negativos.
+
+- `desplazada(d_fila, d_columna)`: devuelve una nueva coordenada movida la cantidad de filas y columnas indicada. Lanza `ValueError` si el resultado queda negativo.
+
+- `adyacentes()`: genera las coordenadas vecinas (hasta 8) alrededor de la posición, omitiendo las que quedarían con números negativos. El límite superior lo filtra `Tablero`.
+
+**Relación con otras clases:**
+
+No depende de otras clases del proyecto. Es utilizada directamente por `Tablero`, `CasillasVacias` y `Juego` para identificar posiciones, y por `PanelTablero` para convertir los clics en una posición del modelo. Las clases que recorren el tablero (como `ConstructorTablero` y `ColocacionAleatoria`) la usan de forma indirecta, a través de `Tablero.coordenadas()`.
+
+### `EstadoCasilla`
+
+**Archivo:**
+
+`EstadoCasilla.py`
+
+**Explicación breve del código:**
+
+Esta clase define los estados en los que puede estar una casilla y qué cambios de estado están permitidos. Usa un `Enum` con tres valores: cubierta, descubierta y con bandera.
+
+Las reglas están dentro del propio estado: una casilla cubierta puede descubrirse o recibir una bandera, una casilla con bandera solo puede quitarse la bandera y una casilla descubierta ya no cambia. Cada método devuelve el nuevo estado, porque los valores de un `Enum` no se pueden modificar, y lanza `ValueError` si el cambio no está permitido.
+
+**Atributos:**
+
+- `CUBIERTA`: la casilla todavía no se ha descubierto.
+
+- `DESCUBIERTA`: la casilla ya fue descubierta.
+
+- `CON_BANDERA`: la casilla tiene una bandera puesta.
+
+**Métodos:**
+
+- `puede_descubrirse()`: devuelve `True` solo si el estado es `CUBIERTA`.
+
+- `puede_alternar_bandera()`: devuelve `True` si el estado no es `DESCUBIERTA`.
+
+- `descubrir()`: devuelve el estado `DESCUBIERTA`. Lanza `ValueError` si la casilla tiene bandera o ya estaba descubierta.
+
+- `alternar_bandera()`: pasa de `CUBIERTA` a `CON_BANDERA` y de `CON_BANDERA` a `CUBIERTA`. Lanza `ValueError` si la casilla ya está descubierta.
+
+**Relación con otras clases:**
+
+Depende de `Enum` de Python para crear los estados. Es utilizada por `Casilla`, que guarda uno de estos estados y le delega las reglas de cambio. También la consulta `Juego`.
+### `Casilla`
+
+**Archivo:**
+
+`Casilla.py`
+
+**Explicación breve del código:**
+
+Esta clase representa una celda individual del tablero. Guarda si tiene una mina, cuántas minas hay en las casillas vecinas y su estado visible.
+
+Solo cambia de estado: cuando se descubre una casilla con mina. 
+**Atributos:**
+
+- `MAX_MINAS_VECINAS`: constante del módulo con el máximo de minas vecinas posible (8).
+
+- `_tiene_mina`: indica si la casilla tiene una mina.
+
+- `_minas_vecinas`: guarda cuántas minas hay en las casillas vecinas.
+
+- `_estado`: guarda el estado actual de la casilla (`EstadoCasilla`), que empieza en cubierta.
+
+**Métodos:**
+
+- `__init__(tiene_mina)`: crea la casilla, con o sin mina, sin minas vecinas y cubierta.
+
+- `tiene_mina`, `minas_vecinas` y `estado`: propiedades que devuelven los datos de la casilla.
+
+- `esta_cubierta`, `esta_descubierta` y `tiene_bandera`: propiedades que indican en qué estado está la casilla.
+
+- `es_vacia`: propiedad que devuelve `True` si la casilla no tiene mina ni minas vecinas. Es la condición que activa la expansión en cascada.
+
+- `colocar_mina()`: marca la casilla como una casilla con mina.
+
+- `establecer_minas_vecinas(cantidad)`: guarda cuántas minas rodean a la casilla. Lanza `ValueError` si la cantidad no está entre 0 y 8.
+
+- `puede_descubrirse()`: indica si la casilla se puede descubrir en su estado actual.
+
+- `descubrir()`: descubre la casilla. Lanza `ValueError` si tiene bandera o ya estaba descubierta.
+
+- `alternar_bandera()`: pone o quita la bandera. Lanza `ValueError` si la casilla ya está descubierta.
+
+- `__repr__()`: devuelve un texto con los datos de la casilla (mina, vecinas y estado), útil para depurar.
+
+**Relación con otras clases:**
+
+Depende de `EstadoCasilla` para su estado y para las reglas de cambio. Es creada y almacenada por `Tablero`. La modifican `ConstructorTablero` y `ColocacionAleatoria` al preparar el tablero (colocar minas y calcular los números), `CasillasVacias` y `Juego` al descubrirla o poner banderas, y la consulta `PanelTablero` para dibujarla.
+
+### `Tablero`
+
+**Archivo:**
+
+`Tablero.py`
+
+**Explicación breve del código:**
+
+Esta clase representa la cuadrícula completa de casillas. Al crearse, recibe el número de filas y de columnas, valida que sean enteros mayores o iguales a 1 y genera una casilla cubierta y sin mina para cada posición.
+
+Es la única clase que conoce las dimensiones del tablero: sabe si una coordenada está dentro, entrega la casilla de cada posición y calcula cuáles son las vecinas de una casilla, ya filtradas para que no se salgan del tablero. Los totales de minas, banderas y casillas descubiertas se calculan en el momento recorriendo las casillas, así que siempre están actualizados.
+
+**Atributos:**
+
+- `_filas`: número de filas del tablero.
+
+- `_columnas`: número de columnas del tablero.
+
+- `_casillas`: lista de listas con todas las casillas, organizada por fila y columna.
+
+**Métodos:**
+
+- `__init__(filas, columnas)`: valida las dimensiones y crea todas las casillas. Lanza `TypeError` si no son enteros y `ValueError` si son menores que 1.
+
+- `filas`, `columnas` y `total_casillas`: propiedades que devuelven las dimensiones del tablero y la cantidad total de casillas.
+
+- `contiene(coordenada)`: indica si la coordenada está dentro del tablero.
+
+- `casilla(coordenada)`: devuelve la casilla de esa posición. Lanza `IndexError` si está fuera del tablero.
+
+- `coordenadas()`: recorre todas las coordenadas del tablero, fila por fila.
+
+- `casillas()`: recorre todas las casillas del tablero, fila por fila.
+
+- `vecinas(coordenada)`: devuelve las coordenadas vecinas que están dentro del tablero.
+
+- `casillas_vecinas(coordenada)`: devuelve las casillas vecinas que están dentro del tablero.
+
+- `total_minas`, `total_banderas` y `total_descubiertas`: propiedades que cuentan cuántas casillas tienen mina, bandera o están descubiertas.
+
+- `__repr__()`: devuelve un texto con el tamaño del tablero.
+
+**Relación con otras clases:**
+
+Depende de `Casilla` para crear las celdas y de `Coordenada` para identificar posiciones. Es utilizada por `ConstructorTablero` para armar el tablero, por `ColocacionAleatoria` para colocar las minas, por `CasillasVacias` para la expansión, por `Juego` para consultar y modificar la partida y por `PanelTablero` para dibujarlo.
+
+### `CasillasVacias`
+
+**Archivo:**
+
+`CasillasVacias.py`
+
+**Explicación breve del código:**
+
+Esta clase se encarga de la revelación en cascada. Cuando el jugador descubre una casilla, la clase la descubre y, si es una casilla vacía (sin mina ni minas vecinas), descubre automáticamente a sus vecinas. Si alguna de esas vecinas también es vacía, repite el proceso con ella; si tiene un número, se descubre pero ahí se detiene la propagación.
+
+Para hacerlo usa una cola (`deque`) con las casillas vacías que faltan por revisar, en lugar de que el método se llame a sí mismo. 
+
+**Atributos:**
+
+- No tiene atributos propios.
+
+**Métodos:**
+
+- `expandir(tablero, origen)`: descubre la casilla `origen` y propaga la revelación si corresponde. Devuelve la lista de coordenadas descubiertas, con `origen` como primera. Si `origen` no se puede descubrir (tiene bandera o ya estaba descubierta), no cambia nada y devuelve una lista vacía. Lanza `IndexError` si `origen` está fuera del tablero.
+
+**Relación con otras clases:**
+
+Depende de `Tablero` para obtener las casillas y sus vecinas, de `Coordenada` para identificar posiciones y de `deque` para la cola de casillas pendientes. Usa también los métodos de `Casilla` (`puede_descubrirse`, `descubrir`, `es_vacia` y `tiene_mina`). Es utilizada por `Juego`, que la llama cada vez que el jugador descubre una casilla.
+
+### `PanelTablero`
+
+**Archivo:**
+
+`PanelTablero.py`
+
+**Explicación breve del código:**
+
+Esta clase dibuja el tablero y detecta los clics del ratón. Su método `actualizar_tablero` inicia con `mostrar_minas=False` y `habilitado=True`, porque al principio no se muestran las minas y se puede hacer clic en cualquier casilla.
+
+Para crear la cuadrícula se usa el método `_crear_botones`. Con dos ciclos `for`, crea un botón en cada posición del tablero; nosotros definimos su tamaño y su letra, y les asociamos eventos para detectar cuándo se oprimen, con `clic_izquierdo` y con un método específico para el clic derecho.
+
+Para actualizar el tablero se obtienen la casilla, el botón y el texto de cada posición. La casilla se obtiene con el método auxiliar `_coordenada`, que convierte los índices en una coordenada, y el texto con `_obtener_texto`, que determina qué aparece en la casilla según si tiene mina, bandera o está cubierta.
+
+**Atributos:**
+
+- `controlador`: guarda el controlador al que se avisa de los clics.
+
+- `botones`: guarda los botones que representan las casillas, organizados por fila y columna.
+
+- `filas` y `columnas`: guardan el tamaño del tablero que se está mostrando.
+
+**Métodos:**
+
+- `__init__(master, controlador)`: crea el panel y guarda el controlador.
+
+- `actualizar_tablero(tablero, mostrar_minas, habilitado)`: actualiza el texto y el estado de cada botón según las casillas del tablero.
+
+- `_crear_botones(filas, columnas)`: crea un botón por cada posición del tablero y asocia los eventos de clic.
+
+- `_obtener_texto(casilla, mostrar_minas)`: determina qué texto aparece en una casilla según si tiene mina, bandera o está cubierta.
+
+- `_clic_derecho(evento, fila, columna)`: avisa al controlador de que se pulsó el botón derecho.
+
+- `_coordenada(fila, columna)`: convierte los índices en una `Coordenada` del modelo.
+
+**Relación con otras clases:**
+
+Depende del controlador, al que avisa de los clics, y de `Tablero`, `Casilla` y `Coordenada` para leer lo que debe mostrar. Es utilizada por `PresentadorJuego`, que la actualiza cuando cambia el modelo, y se coloca dentro de `VentanaPrincipal`.
+
+### `PanelEstado`
+
+**Archivo:**
+
+`PanelEstado.py`
+
+**Explicación breve del código:**
+
+Esta clase se encarga de mostrar la información del estado actual de la partida (tiempo, minas restantes y estado) y de tener a la mano el botón de reinicio. Las etiquetas y el botón necesarios se crean con Tkinter y se colocan en su posición dentro del panel.
+
+**Atributos:**
+
+- `controlador`: guarda el controlador al que se avisa para empezar una nueva partida.
+
+- `dificultad_actual`: guarda la dificultad con la que se reinicia la partida.
+
+- `tiempo`, `minas` y `estado`: etiquetas que muestran el tiempo transcurrido, las minas restantes y el estado de la partida.
+
+- `boton_reiniciar`: botón para empezar una nueva partida.
+
+**Métodos:**
+
+- `establecer_dificultad(dificultad)`: almacena la dificultad.
+
+- `actualizar_estado(estado, tiempo, minas_restantes)`: actualiza las etiquetas de estado, tiempo y minas restantes.
+
+- `_reiniciar()`: se comunica con el controlador para iniciar una nueva partida.
+
+**Relación con otras clases:**
+
+Depende del controlador, al que le pide una nueva partida. Es actualizada por `PresentadorJuego` y se coloca dentro de `VentanaPrincipal`.
+
+### `PresentadorJuego`
+
+**Archivo:**
+
+`PresentadorJuego.py`
+
+**Explicación breve del código:**
+
+Esta clase se encarga de recibir las notificaciones del modelo y, según el evento recibido, actualizar el tablero, la información de la partida y el cronómetro, o mostrar la pantalla de victoria o derrota.
+
+Esto se hace con varios `if` y `elif` que, según el evento, actualizan el tablero o el estado. Hay casos particulares en los eventos `VICTORIA`, `DERROTA` y `PARTIDA_INICIADA`: en los dos primeros hay que tener en cuenta el estado de victoria o derrota, y en el último se programa la actualización del cronómetro para que se ejecute cada segundo.
+
+Al crearse, la clase se registra a sí misma como observador del juego y crea la ventana de fin de partida (`FinPartida`). En el evento `DERROTA` el tablero se actualiza mostrando todas las minas, y tanto en `VICTORIA` como en `DERROTA` se muestra la ventana final con el tiempo. El cronómetro comienza en la primera jugada y no cuando se abre el panel, y se sigue actualizando cada segundo mientras la partida está en curso.
+
+**Atributos:**
+
+- `juego`: el motor del juego, al que se le consultan el tablero, el estado y el tiempo.
+
+- `panel_tablero`: el panel que dibuja el tablero.
+
+- `panel_estado`: el panel que muestra el tiempo, las minas restantes y el estado.
+
+- `fin_partida`: objeto de `FinPartida` que muestra el resultado al terminar.
+
+- `_temporizador_programado`: indica si ya está programada la actualización del reloj, para no programarla dos veces.
+
+**Métodos:**
+
+- `__init__(juego, panel_tablero, panel_estado, master)`: guarda las referencias, crea `FinPartida` y se registra como observador del juego.
+
+- `actualizar(evento)`: recibe un evento del modelo y actualiza la interfaz según de cuál se trate.
+
+- `_actualizar_tablero(mostrar_minas)`: obtiene el tablero del juego y le pide a `PanelTablero` que se actualice. No hace nada si todavía no hay tablero.
+
+- `_actualizar_estado()`: obtiene el estado, el tiempo y el tablero, calcula las minas restantes (minas totales menos banderas puestas) y le pide a `PanelEstado` que se actualice.
+
+- `_actualizar_reloj()`: mientras la partida está en curso, actualiza el tiempo en el panel de estado y se vuelve a programar para dentro de un segundo; cuando la partida termina, deja de programarse.
+
+**Relación con otras clases:**
+
+Implementa `Observador` y recibe los `EventoJuego` que envía `Juego`, al que además le consulta el tablero, el estado (`EstadoJuego`) y el tiempo. A partir de ellos actualiza `PanelTablero` y `PanelEstado`, y muestra `FinPartida`. Es creada por `VentanaPrincipal`.
+
+### `SelectorDificultad`
+
+**Archivo:**
+
+`SelectorDificultad.py`
+
+**Explicación breve del código:**
+
+Esta clase permite elegir la dificultad mediante un menú. Primero se define una etiqueta para la dificultad y, con `StringVar`, se almacena el valor elegido, con la dificultad fácil como valor por defecto. Después se crea el menú desplegable, y tanto el menú como la etiqueta se colocan en el panel.
+
+Se define un método `_cambiar_dificultad`, que se conecta al menú, y un método `obtener_dificultad`. Cabe aclarar que `NivelesDificultad` es quien define cómo son los niveles según su dificultad: la clase crea un objeto de `NivelesDificultad` para llenar el menú con los nombres de los niveles y para obtener la configuración del nivel elegido. Al elegir una opción, guarda la nueva dificultad en el panel de estado (para que el botón de reinicio use esa misma dificultad) y le pide al controlador una nueva partida.
+
+**Atributos:**
+
+- `controlador`: el controlador al que se le pide una nueva partida.
+
+- `panel_estado`: el panel de estado, al que se le informa de la dificultad elegida.
+
+- `niveles`: objeto de `NivelesDificultad` con los niveles disponibles.
+
+- `etiqueta`: etiqueta que muestra el texto "Dificultad:".
+
+- `seleccion`: `StringVar` que almacena el nombre del nivel elegido, con el nivel fácil como valor inicial.
+
+- `menu`: menú desplegable (`OptionMenu`) con los nombres de los niveles.
+
+**Métodos:**
+
+- `__init__(master, controlador, panel_estado)`: crea la etiqueta, la variable de selección y el menú, y los coloca en el panel.
+
+- `_cambiar_dificultad(nombre)`: se ejecuta al elegir una opción del menú. Obtiene la configuración del nivel, se la pasa al panel de estado y le pide al controlador una nueva partida.
+
+- `obtener_dificultad()`: devuelve la configuración del nivel que está seleccionado.
+
+**Relación con otras clases:**
+
+Depende de `NivelesDificultad`, que define los niveles disponibles y entrega la configuración de cada uno, de `PanelEstado` (a quien le informa la dificultad), del controlador (a quien le pide la nueva partida) y de `StringVar` y `OptionMenu` de Tkinter. Se coloca dentro de `VentanaPrincipal`.
+
+### `FinPartida`
+
+**Archivo:**
+
+`FinPartida.py`
+
+**Explicación breve del código:**
+
+Esta clase muestra gráficamente el resultado de una partida. Genera una segunda ventana que, según si ganaste o perdiste, muestra el mensaje "¡Felicidades! Has ganado." o "¡Has perdido! Intentalo de nuevo.", y debajo el tiempo final en segundos. La ventana no permite cambiar su tamaño e incluye un botón con el texto "Aceptar", que al oprimirse destruye la ventana.
+
+**Atributos:**
+
+- `master`: la ventana principal, de la que depende la ventana secundaria que se crea.
+
+**Métodos:**
+
+- `__init__(master)`: guarda la ventana principal.
+
+- `mostrar(victoria, tiempo)`: crea la ventana secundaria (`Toplevel`) con el título "Fin de la partida", elige el mensaje según si hubo victoria o derrota y muestra el mensaje, el tiempo final y el botón "Aceptar".
+
+**Relación con otras clases:**
+
+Utiliza `Toplevel`, `Label` y `Button` de Tkinter. Es creada y utilizada por `PresentadorJuego`, que llama a `mostrar` cuando recibe los eventos de victoria o derrota.
+
+### `VentanaPrincipal`
+
+**Archivo:**
+
+`VentanaPrincipal.py`
+
+**Explicación breve del código:**
+
+Esta clase crea la ventana principal: le coloca el título "Buscaminas", define su tamaño (900x650) y permite cambiarlo. Aquí se crean los elementos que conforman el juego y que se definieron en las clases anteriores (`PanelEstado`, `SelectorDificultad`, `PanelTablero` y `PresentadorJuego`), y se colocan en la ventana: el selector de dificultad y el panel de estado arriba, y el tablero debajo. Después se obtiene y almacena la dificultad inicial y, finalmente, se inicia la partida.
+
+**Atributos:**
+
+- `controlador`: el controlador que se les pasa a los paneles y al selector.
+
+- `juego`: el motor del juego, que se le pasa al presentador.
+
+- `panel_estado`: panel con el tiempo, las minas restantes, el estado y el botón de reinicio.
+
+- `selector_dificultad`: menú para elegir la dificultad.
+
+- `panel_tablero`: panel que dibuja el tablero.
+
+- `presentador`: objeto de `PresentadorJuego` que actualiza la interfaz cuando cambia el modelo.
+
+**Métodos:**
+
+- `__init__(controlador, juego)`: configura la ventana, crea y coloca los componentes, guarda la dificultad inicial en el panel de estado y le pide al controlador la primera partida.
+
+**Relación con otras clases:**
+
+Hereda de `tk.Tk`. Depende de `PanelEstado`, `SelectorDificultad`, `PanelTablero` y `PresentadorJuego`, que crea y coloca en la ventana, y recibe el controlador y el juego para pasárselos a esos componentes. Es utilizada por `Main`.
+
+### `Main`
+
+**Archivo:**
+
+`Main.py`
+
+**Explicación breve del código:**
+
+Es el punto de arranque del programa. Primero construye los componentes del modelo: con `ColocacionAleatoria()` define la estrategia de colocación de minas, crea el constructor del tablero (al que se le pasa la estrategia como parámetro), la expansión de casillas vacías, el temporizador, el evaluador de victoria y el juego. Después crea el controlador, crea la ventana principal y, finalmente, inicia la aplicación.
+
+En resumen, crea las piezas, las conecta y muestra la ventana.
+
+**Atributos:**
+
+- No tiene atributos propios.
+
+**Métodos:**
+
+- `main()`: crea los componentes del modelo, el controlador y la ventana principal, y arranca la aplicación.
+
+**Relación con otras clases:**
+
+Depende de `ColocacionAleatoria`, `ConstructorTablero`, `CasillasVacias`, `Temporizador`, `EvaluadorVictoria`, `Juego`, `ControladorJuego` y `VentanaPrincipal`, que crea y conecta entre sí.
