@@ -68,3 +68,48 @@ Dficil (16 filas x 30columnas) con 99 minas
 3. La lógica del juego se separa de la interfaz gráfica.
 4. El programa juego respeta las reglas del buscaminas
 
+
+## 4. Patrones de diseño
+### Observer
+Uno de los requisitos que tiene nuestro proyecto es que el motor (modelo) no debe depender de la interfaz , es decir, que no podiamos hacer que la clase Juego actualizará por si misma los componentes visuales como PanelTablero, PanelEstado y FinPartida. Pare resolver el querer comunicar los cambios que ocurren durante una partida con la interfaz gráfica se implemento el patrón Observer.
+El motivo de elegir este patrón fue debido a que el proyecto lo planteo como una sugerencia y viendo el requisito minimo fue bastante fácil tomar la decisión de implementarlo.
+La aplicación se ve en tres clases. 
+Iniciemos por la clase que define la interfaz que deben cumplir aquellos objetos que quieran recibir notificaciones, donde vemos que el método obligatorio es:
+
+```python
+def actualizar(self, evento: EventoJuego) -> None:
+        pass
+```
+
+Posteriormete observamos el lado que envía las notificaciones, la clase `Juego`. Esta importa la clase observador. En su constructor creará una lista vacía donde se guardarán las referencias a los objetos que quierán recibir notificaciones.
+Posteriormente guardamos un objeto en la lista de observadores siempre y cuando cumpla con la interfaz Observador con el método `agregar_observador()`
+
+```python
+def agregar_observador(self, observador: Observador) -> None:
+    if observador not in self.observadores:
+        self.observadores.append(observador)
+```
+
+Usando este método guardamos una referencia al objeto `presentador`, que hace referencia a la clase `PresentadorJuego`.
+
+El método `notificar_Observadores()` recibirá un evento y llamará al método actualizar de cada observador.
+
+```python
+def notificar_observadores(self, evento: EventoJuego) -> None:
+    for observador in self.observadores.copy():
+        observador.actualizar(evento)
+```
+
+Estos eventos están definidos en la clase `EventoJuego` y son aquellos que `Juego` puede comunicar.
+
+Finalmente llegando a la parte que recibe, esta es `PresentadorJuego`, la cual hereda de Observador, por lo que esta obligada a implementar el método `actualizar()`.
+En su constructor encontramos:
+
+```python
+self.juego.agregar_observador(self)
+```
+
+Lo cual guarda al `PresentadorJuego` en la lista de observadores.
+Es decir que cuando se ejecute `notificar_observadores` en `Juego` este recibirá las notificaciones y se ejecutara el método `actualizar()`, lo que actualizará los elementos visuales.
+En otras palabras PresentadorJuego recibe el evento, lo identifica y actualiza su respectivo componenete.
+
