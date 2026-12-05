@@ -12,7 +12,7 @@ class SelectorDificultad(tk.Frame):
         self.controlador = controlador
         self.panel_estado = panel_estado
         self.niveles = NivelesDificultad()
-    
+
 
         #Creamos etiqueta de dificultad
         self.etiqueta = tk.Label(
@@ -49,3 +49,31 @@ class SelectorDificultad(tk.Frame):
     def obtener_dificultad(self):
         nombre = self.seleccion.get()
         return self.niveles.obtener(nombre)
+
+    # Aplicacion de los colores del tema
+    def aplicar_tema(self, tema):
+        self.configure(
+            bg=tema["fondo_ventana"]
+        )
+
+        self.etiqueta.configure(
+            bg=tema["fondo_ventana"],
+            fg=tema["texto"]
+        )
+
+        self.menu.configure(
+            bg=tema["boton"],
+            fg=tema["texto"],
+            activebackground=tema["boton_hover"],
+            activeforeground=tema["texto"],
+            relief="flat",
+            bd=0,
+            highlightthickness=0
+        )
+
+        self.menu["menu"].configure(
+            bg=tema["fondo_panel"],
+            fg=tema["texto"],
+            activebackground=tema["boton_hover"],
+            activeforeground=tema["texto"]
+        )

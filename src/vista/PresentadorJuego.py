@@ -67,7 +67,8 @@ class PresentadorJuego(Observador):
 
         self.panel_tablero.actualizar_tablero(
             tablero,
-            mostrar_minas=mostrar_minas
+            mostrar_minas=mostrar_minas,
+            habilitado=not self.juego.obtener_estado().esta_terminada()
         )
 
     #Método para actualizar el estado de la Partida
