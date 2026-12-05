@@ -1020,3 +1020,202 @@ En resumen, crea las piezas, las conecta y muestra la ventana.
 **Relación con otras clases:**
 
 Depende de `ColocacionAleatoria`, `ConstructorTablero`, `CasillasVacias`, `Temporizador`, `EvaluadorVictoria`, `Juego`, `ControladorJuego` y `VentanaPrincipal`, que crea y conecta entre sí.
+
+
+### `ConfiguracionDificultad`
+
+**Archivo:**
+
+`ConfiguracionDificultad.py`
+
+**Explicación breve del código:**
+
+Esta clase describe un nivel de dificultad: el tamaño del tablero, la cantidad de minas y un nombre. Está definida con `dataclass` en modo inmutable (`frozen=True`), así que una vez creada no se puede modificar, y un nivel no puede cambiar a mitad de una partida.
+
+Al crearse, revisa que las filas, las columnas y las minas sean enteros (los booleanos no cuentan) y mayores o iguales a 1, que el nombre sea un texto no vacío y que haya menos minas que casillas, porque si hubiera una mina en cada casilla no habría forma de ganar. No genera ningún tablero: solo guarda y valida datos.
+
+**Atributos:**
+
+- `filas`: número de filas del tablero.
+
+- `columnas`: número de columnas del tablero.
+
+- `minas`: cantidad de minas del nivel.
+
+- `nombre`: nombre del nivel (por ejemplo, "Facil").
+
+**Métodos:**
+
+- `__post_init__()`: se ejecuta al crear la configuración y valida los datos. Lanza `TypeError` si los números no son enteros o el nombre no es texto, y `ValueError` si algún número es menor que 1, el nombre está vacío o las minas no son menos que las casillas.
+
+**Relación con otras clases:**
+
+No depende de otras clases del proyecto. La guardan `NivelesDificultad` en su catálogo y `Juego` como dificultad actual, y la utiliza `ConstructorTablero` para saber qué tablero armar. También la usan `SelectorDificultad` y `PanelEstado`.
+
+### `NivelesDificultad`
+
+**Archivo:**
+
+`NivelesDificultad.py`
+
+**Explicación breve del código:**
+
+Esta clase es el catálogo de niveles disponibles. Al crearse, guarda en un diccionario los tres niveles del Buscaminas clásico: Fácil (9x9 con 10 minas), Medio (16x16 con 40 minas) y Difícil (16x30 con 99 minas). El nombre del nivel es la clave, y la configuración es el valor.
+
+Permite consultar un nivel por su nombre, listar todos los niveles y registrar un nivel personalizado. Si se intenta registrar un nombre que ya existe, lo rechaza en lugar de sobrescribirlo, para no reemplazar por accidente los niveles obligatorios.
+
+**Atributos:**
+
+- `FACIL`, `MEDIO` y `DIFICIL`: constantes con los nombres de los niveles por defecto. La interfaz debe usarlas en vez de escribir los nombres a mano.
+
+- `_niveles`: diccionario que relaciona el nombre de cada nivel con su `ConfiguracionDificultad`.
+
+**Métodos:**
+
+- `__init__()`: crea el diccionario y guarda los tres niveles por defecto.
+
+- `obtener(nombre)`: devuelve la configuración del nivel con ese nombre. Lanza `ValueError` si no existe.
+
+- `listar()`: devuelve una lista nueva con todos los niveles. Es una copia, así que quien la reciba no puede modificar el catálogo.
+
+- `registrar(configuracion)`: agrega un nivel personalizado. Lanza `ValueError` si ya hay un nivel con ese nombre.
+
+**Relación con otras clases:**
+
+Depende de `ConfiguracionDificultad`, que es lo que guarda. Es utilizada por `SelectorDificultad`, que llena el menú con los nombres de los niveles y obtiene la configuración elegida.
+
+### `ColocacionMinas`
+
+**Archivo:**
+
+`ColocacionMinas.py`
+
+**Explicación breve del código:**
+
+Esta clase abstracta define el contrato del patrón Strategy para colocar minas. Hereda de `ABC` y declara un único método abstracto, `colocar_minas`, sin lógica. Cada subclase decide cómo elegir dónde van las minas (al azar, en posiciones fijas para pruebas, etc.) y quien la usa no tiene que cambiar.
+
+Así, para agregar una nueva forma de colocar minas basta con crear otra clase que herede de ésta, sin modificar `ConstructorTablero`.
+
+**Atributos:**
+
+- No tiene atributos propios.
+
+**Métodos:**
+
+- `colocar_minas(tablero, cantidad_minas, excluidas)`: método abstracto que coloca `cantidad_minas` minas en el tablero sin usar las coordenadas `excluidas`. No devuelve nada. Cada subclase debe implementarlo.
+
+**Relación con otras clases:**
+
+Depende de `Tablero` para el tipo del parámetro. Es heredada por `ColocacionAleatoria` (y por `ColocacionFija` en las pruebas) y la usa `ConstructorTablero`, que recibe una estrategia sin saber cuál es.
+
+### `ColocacionAleatoria`
+
+**Archivo:**
+
+`ColocacionAleatoria.py`
+
+**Explicación breve del código:**
+
+Esta clase es la estrategia concreta que coloca las minas al azar, sin repetir casillas. Primero arma la lista de coordenadas disponibles (todas las del tablero menos las excluidas), valida la cantidad pedida y elige las posiciones con `random.sample`, que no repite elementos. Después, para cada coordenada elegida, obtiene la casilla del tablero y le coloca una mina.
+
+Las coordenadas excluidas son las que `Juego` protege en el primer clic (la casilla pulsada y sus vecinas), para que ese primer clic siempre sea seguro. La clase supone un tablero sin minas, que es lo que entrega `ConstructorTablero`. No calcula los números de las casillas vecinas: eso lo hace `ConstructorTablero`.
+
+**Atributos:**
+
+- No tiene atributos propios.
+
+**Métodos:**
+
+- `colocar_minas(tablero, cantidad_minas, excluidas)`: elige `cantidad_minas` casillas distintas al azar, fuera de las excluidas, y les pone una mina. Lanza `ValueError` si la cantidad es menor que 1, no es menor que el total de casillas o no cabe en las coordenadas disponibles.
+
+**Relación con otras clases:**
+
+Hereda de `ColocacionMinas`. Depende de `Tablero` (para sus coordenadas y casillas), de `Coordenada` y de `Casilla` (para colocar la mina), y del módulo `random`. La crea `Main` y se la pasa a `ConstructorTablero`.
+
+### `ConstructorTablero`
+
+**Archivo:**
+
+`ConstructorTablero.py`
+
+**Explicación breve del código:**
+
+Esta clase construye un tablero listo para jugar a partir de una configuración de dificultad. Recibe la estrategia de colocación al crearse, así que para cambiar cómo se colocan las minas basta con pasarle otra estrategia.
+
+Su método `construir` hace tres cosas: crea un `Tablero` con las filas y columnas de la configuración, le pide a la estrategia que coloque las minas, y recorre cada coordenada del tablero para contar cuántas de sus casillas vecinas tienen mina y guardar ese número en la casilla. Los bordes y las esquinas se resuelven solos, porque `Tablero` solo devuelve las vecinas que están dentro del tablero.
+
+**Atributos:**
+
+- `_estrategia`: la estrategia de colocación de minas (`ColocacionMinas`) que se usa para construir los tableros.
+
+**Métodos:**
+
+- `__init__(estrategia)`: guarda la estrategia de colocación.
+
+- `construir(configuracion, excluidas)`: crea el tablero, coloca las minas fuera de las coordenadas excluidas y calcula las minas vecinas de cada casilla. Devuelve el tablero.
+
+**Relación con otras clases:**
+
+Depende de `ColocacionMinas` (que recibe en el constructor), de `ConfiguracionDificultad` (que recibe en `construir`) y de `Tablero` y `Casilla`, que crea y rellena. Es creada por `Main` y utilizada por `Juego` cada vez que empieza una partida y en el primer clic.
+
+### `EvaluadorVictoria`
+
+**Archivo:**
+
+`EvaluadorVictoria.py`
+
+**Explicación breve del código:**
+
+Esta clase decide si el jugador ya ganó. Según las reglas, hay victoria cuando todas las casillas sin mina están descubiertas, sin importar si se pusieron banderas. En lugar de recorrer el tablero, compara dos números que `Tablero` ya calcula: las casillas descubiertas y las casillas seguras (el total menos las minas).
+
+No revisa la derrota: `Juego` termina la partida en cuanto se descubre una mina, antes de llamar al evaluador.
+
+**Atributos:**
+
+- No tiene atributos propios.
+
+**Métodos:**
+
+- `hay_victoria(tablero)`: devuelve `True` si las casillas descubiertas son iguales a las casillas sin mina, y `False` en cualquier otro caso. `False` no significa derrota, sino que la partida sigue.
+
+**Relación con otras clases:**
+
+Depende de `Tablero`, del que lee `total_descubiertas`, `total_casillas` y `total_minas`. La crea `Main` y la usa `Juego` después de cada casilla descubierta.
+
+### `Temporizador`
+
+**Archivo:**
+
+`Temporizador.py`
+
+**Explicación breve del código:**
+
+Esta clase cuenta los segundos de la partida en un hilo secundario, para no bloquear la interfaz. El hilo es un `daemon`, así que no impide cerrar el programa, y usa un `threading.Event` como bandera para detenerse. El ciclo espera un segundo con `wait(1)` y suma 1; si alguien llama a `detener()`, la espera termina al instante y el hilo se acaba.
+
+`iniciar()` revisa si ya hay un hilo vivo para no crear dos y contar el doble. `detener()` conserva el tiempo, que se muestra al ganar o perder, y `reiniciar()` lo pone en 0 y lo deja detenido, listo para que la siguiente partida lo inicie con la primera jugada. Limitación conocida: si se reinicia justo mientras el hilo está sumando, podría sumar 1 de más; en el juego no ocurre, porque solo se reinicia entre partidas.
+
+**Atributos:**
+
+- `_segundos`: segundos contados hasta el momento.
+
+- `_parar`: `threading.Event` que sirve de bandera para pedirle al hilo que se detenga.
+
+- `_hilo`: el hilo que está contando, o `None` si todavía no se ha iniciado.
+
+**Métodos:**
+
+- `__init__()`: pone el tiempo en 0 y crea la bandera.
+
+- `_contar()`: es el trabajo del hilo; suma 1 cada segundo hasta que se pida detenerse.
+
+- `iniciar()`: empieza a contar. Si ya está contando, no hace nada.
+
+- `detener()`: deja de contar y conserva el tiempo transcurrido.
+
+- `reiniciar()`: pone el tiempo en 0 y lo deja detenido.
+
+- `obtener_tiempo()`: devuelve los segundos contados.
+
+**Relación con otras clases:**
+
+Depende del módulo `threading`. La crea `Main` y la usa `Juego`, que la inicia con la primera jugada, la detiene al ganar o perder y la reinicia en cada partida nueva. La interfaz no la usa directamente: `PresentadorJuego` le pide el tiempo a `Juego` cada segundo con `after`.
