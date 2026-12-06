@@ -127,3 +127,37 @@ Es decir que cuando se ejecute `notificar_observadores` en `Juego` este recibir�
 
 En otras palabras PresentadorJuego recibe el evento, lo identifica y actualiza su respectivo componenete.
 
+
+### Strategy
+El problema que resuelve Strategy es que al colocar minas y construir el tablero pudimos separar la lógica de construcción de la forma en la que se distribuyen las minas. De esta manera si en algún futuro nos interesara tener otra forma de distribuir las minas podemos hacerlo sin tocar la clase que construye el tablero.
+La elección nuevamente fue por sugerencia del proyecto.
+
+
+Strategy se establece en el codigo iniciando por `ColocaciónMinas`, la cual pide que cualquier clase que quiera implementar una forma de colocar minas deberá tener un método `colocar_minas()`,
+
+
+```python
+    def colocar_minas(self, tablero: Tablero, cantidad_minas: int) -> None:
+        """Coloca `cantidad_minas` minas en el tablero."""
+        pass
+```
+
+Ahora bien, la clase que tiene la forma en que se realiza la colocación es `ColocaciónAleatoria`, la cual hereda de `ColocacionMinas`, que elige donde irán las minas evitando repetir posiciones.
+
+El método en cuestión obtiene las casillas disponibles en base a sus coordenadas y las agrega en una lista y se manera aleatoria selecciona las coordenadas donde estarán las minas, para finalmente colocarlas en sus respectivas casillas.
+
+
+Ahora al ver la clase de `ConstructorTablero` podemos observar:
+
+```python
+    def __init__(self, estrategia: ColocacionMinas) -> None:
+    self._estrategia = estrategia
+```
+
+Lo que nos indica que al crear un objeto de `ConstructorTablero` debemos propircuonar uan estrategia de tipo ColocaciónMinas. Entonces el constructor no tiene neccesidad de saber la forma en que se colocan las minas, solo debe saber que debe estar implementado el método `colocar_minas()`. Una vez creado el tablero tneemos:
+
+```python
+    self._estrategia.colocar_minas(tablero, configuracion.minas, excluidas)
+```
+
+Esto colocara las minas cuando se construye el tablero.
