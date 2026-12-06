@@ -26,7 +26,7 @@ El enunciado del proyecto dice que el enfoque principal es el diseño: el motor 
 
 - La separación Modelo / Vista / Controlador y la regla de que `modelo/` no importe nada de la interfaz.
 
-- Los patrones propuestos y su justificación: Strategy para colocar minas, Observer para avisar a la vista, State para los estados de casilla y de partida, Builder para armar el tablero y Facade para el motor (`Juego`).
+- Las ideas de diseño propuestas y su justificación: Strategy para intercambiar la forma de colocar minas, Observer para avisar a la vista, una representación de estados mediante `Enum` y transiciones para las casillas y la partida, `ConstructorTablero` para centralizar la creación del tablero y `Juego` como punto de acceso principal a las operaciones del motor. En el código, State, Builder y Facade se utilizan como referencias de diseño, no como implementaciones completas de todas las variantes clásicas de esos patrones.
 
 **Qué se corrigió o descartó, y por qué:**
 
@@ -582,11 +582,9 @@ Para documentar el código y tener pruebas unitarias del motor, que forman parte
 
 **Qué se corrigió o descartó, y por qué:**
 
-Se ejecutaron con `python3 -m unittest discover -s tests -t . -v`.
+Las pruebas se ejecutaron con `python3 -m unittest discover -s tests -t . -v`. El resultado concreto debe registrarse a partir de la ejecución que realizó el equipo; este reporte no debe dejar un marcador de «completar» ni afirmar un número de pruebas aprobadas sin conservar esa evidencia.
 
-*completar: resultado de la ejecución y qué se corrigió si algo falló.*
-
-### Prompt 24: Organizacion y desarrollo de las clases
+### Prompt 24: Organización y desarrollo de las clases
 
 **Herramienta:**
 
@@ -758,7 +756,7 @@ Realmente solo me explicaco como se relacionaban nuestras clases, cuales clases 
 Se cambiaron algunos nombres de metodos, parametros y la forma  de acceder a los atributos conforme los demas iban terminando sus clases
 
 
-### Prompt 32: Revision de los cambios del repositorio
+### Prompt 32: Revisión de los cambios del repositorio
 
 **Herramienta:**
 
@@ -783,7 +781,7 @@ Las correcciones relacionadas con los nombres de los metodos y los parametros qu
 Corregi algunas llamadas a metodos y formas de acceder a los atributos que no coincidian con el codigo de los demas
 
 
-### Prompt 33: Mejoras en la interfaz y sistema de temas
+### Prompt 33: Mejoras en la interfaz y el sistema de temas
 
 **Herramienta:**
 
@@ -821,13 +819,13 @@ En un principio se propuso utilizar `Canvas` para dibujar las casillas, hicimos 
 
 --------------------------------------------------------------------------------------------------------------------
 
-## Explicación código
+## Explicación del código
 
 ### `Coordenada`
 
 **Archivo:**
 
-`coordenada.py`
+`Coordenada.py`
 
 **Explicación breve del código:**
 
@@ -896,7 +894,7 @@ Depende de `Enum` de Python para crear los estados. Es utilizada por `Casilla`, 
 
 Esta clase representa una celda individual del tablero. Guarda si tiene una mina, cuántas minas hay en las casillas vecinas y su estado visible.
 
-Solo cambia de estado: cuando se descubre una casilla con mina. 
+Su estado cambia cuando se descubre una casilla o cuando se coloca o retira una bandera. Las reglas que permiten esos cambios están definidas en `EstadoCasilla`; la presencia de una mina no determina por sí sola el cambio de estado.
 **Atributos:**
 
 - `MAX_MINAS_VECINAS`: constante del módulo con el máximo de minas vecinas posible (8).
@@ -997,7 +995,7 @@ Para hacerlo usa una cola (`deque`) con las casillas vacías que faltan por revi
 
 **Métodos:**
 
-- `expandir(tablero, origen)`: descubre la casilla `origen` y propaga la revelación si corresponde. Devuelve la lista de coordenadas descubiertas, con `origen` como primera. Si `origen` no se puede descubrir (tiene bandera o ya estaba descubierta), no cambia nada y devuelve una lista vacía. Lanza `IndexError` si `origen` está fuera del tablero.
+- `expandir(tablero, origen)`: descubre la casilla `origen` y propaga la revelación si corresponde. Devuelve la lista de coordenadas descubiertas, con `origen` como primera. Si `origen` no se puede descubrir (tiene bandera o ya estaba descubierta), no cambia nada y devuelve una lista vacía. Lanza `IndexError` si `origen` está fuera del tablero. En `Juego`, este método se llama después de comprobar que la casilla inicial no contiene una mina.
 
 **Relación con otras clases:**
 
@@ -1013,7 +1011,7 @@ Depende de `Tablero` para obtener las casillas y sus vecinas, de `Coordenada` pa
 
 Esta clase dibuja el tablero y detecta los clics del ratón. Su método `actualizar_tablero` inicia con `mostrar_minas=False` y `habilitado=True`, porque al principio no se muestran las minas y se puede hacer clic en cualquier casilla.
 
-Para crear la cuadrícula se usa el método `_crear_botones`. Con dos ciclos `for`, crea un botón en cada posición del tablero; nosotros definimos su tamaño y su letra, y les asociamos eventos para detectar cuándo se oprimen, con `clic_izquierdo` y con un método específico para el clic derecho.
+Para crear la cuadrícula se usa el método `_crear_botones`. Con dos ciclos `for`, crea un botón en cada posición del tablero y les asocia los eventos del ratón. El clic izquierdo se procesa mediante `_clic_izquierdo`, mientras que el clic derecho se procesa mediante `_clic_derecho`. Según el modo seleccionado, el clic izquierdo puede descubrir una casilla o colocar o retirar una bandera; el clic derecho también se comunica al controlador como una acción de bandera.
 
 Para actualizar el tablero se obtienen la casilla, el botón y el texto de cada posición. La casilla se obtiene con el método auxiliar `_coordenada`, que convierte los índices en una coordenada, y el texto con `_obtener_texto`, que determina qué aparece en la casilla según si tiene mina, bandera o está cubierta.
 
@@ -1132,7 +1130,7 @@ Esta clase se encarga de recibir las notificaciones del modelo y, según el even
 
 Esto se hace con varios `if` y `elif` que, según el evento, actualizan el tablero o el estado. Hay casos particulares en los eventos `VICTORIA`, `DERROTA` y `PARTIDA_INICIADA`: en los dos primeros hay que tener en cuenta el estado de victoria o derrota, y en el último se programa la actualización del cronómetro para que se ejecute cada segundo.
 
-Al crearse, la clase se registra a sí misma como observador del juego y crea la ventana de fin de partida (`FinPartida`). En el evento `DERROTA` el tablero se actualiza mostrando todas las minas, y tanto en `VICTORIA` como en `DERROTA` se muestra la ventana final con el tiempo. El cronómetro comienza en la primera jugada y no cuando se abre el panel, y se sigue actualizando cada segundo mientras la partida está en curso.
+Al crearse, la clase se registra a sí misma como observador del juego y crea la ventana de fin de partida (`FinPartida`). En el evento `DERROTA`, el tablero se actualiza mostrando todas las minas; tanto en `VICTORIA` como en `DERROTA` se muestra la ventana final con el tiempo. El cronómetro comienza cuando `Juego` procesa la primera acción válida que inicia la partida, ya sea descubrir una casilla o colocar o retirar una bandera. La interfaz actualiza la etiqueta del tiempo cada segundo mientras la partida está en curso.
 
 **Atributos:**
 
@@ -1152,7 +1150,7 @@ Al crearse, la clase se registra a sí misma como observador del juego y crea la
 
 - `actualizar(evento)`: recibe un evento del modelo y actualiza la interfaz según de cuál se trate.
 
-- `_actualizar_tablero(mostrar_minas)`: obtiene el tablero del juego y le pide a `PanelTablero` que se actualice. No hace nada si todavía no hay tablero. Se agrego el parametro `habilitado` al llamar a `actualizar_tablero()`, utilizando `esta_terminada()` para deshabilitar los botones cuando termina la partida.
+- `_actualizar_tablero(mostrar_minas)`: obtiene el tablero del juego y le pide a `PanelTablero` que se actualice. No hace nada si todavía no hay tablero. También envía el parámetro `habilitado`, calculado a partir de `not estado.esta_terminada()`, para deshabilitar los botones cuando termina la partida.
 
 - `_actualizar_estado()`: obtiene el estado, el tiempo y el tablero, calcula las minas restantes (minas totales menos banderas puestas) y le pide a `PanelEstado` que se actualice.
 
@@ -1212,7 +1210,7 @@ Recibe los colores del tema seleccionado desde `VentanaPrincipal`.
 
 **Explicación breve del código:**
 
-Esta clase muestra gráficamente el resultado de una partida. Genera una segunda ventana que, según si ganaste o perdiste, muestra el mensaje "¡Felicidades! Has ganado." o "¡Has perdido! Intentalo de nuevo.", y debajo el tiempo final en segundos. La ventana no permite cambiar su tamaño e incluye un botón con el texto "Aceptar", que al oprimirse destruye la ventana.
+Esta clase muestra gráficamente el resultado de una partida. Genera una segunda ventana que, según si ganaste o perdiste, muestra el mensaje "¡Felicidades! Has ganado." o "¡Has perdido! Intentalo de nuevo.", y debajo el tiempo final en formato minutos:segundos (`MM:SS`). La ventana no permite cambiar su tamaño e incluye un botón con el texto "Aceptar", que al oprimirse destruye la ventana. Mientras permanece abierta bloquea temporalmente la ventana principal mediante `grab_set()`. Al cerrarla, el tablero continúa deshabilitado, pero se puede reiniciar la partida o seleccionar otra dificultad.
 
 **Atributos:**
 
@@ -1222,7 +1220,7 @@ Esta clase muestra gráficamente el resultado de una partida. Genera una segunda
 
 - `__init__(master)`: guarda la ventana principal.
 
-- `mostrar(victoria, tiempo)`: crea la ventana secundaria (`Toplevel`) con el título "Fin de la partida", elige el mensaje según si hubo victoria o derrota y muestra el mensaje, el tiempo final y el botón "Aceptar". Ahora tambien obtiene los colores del tema seleccionado, utiliza `divmod()` para mostrar el tiempo en minutos y segundos y utiliza `grab_set()` para que no se pueda interactuar con la ventana principal hasta cerrar el mensaje.
+- `mostrar(victoria, tiempo)`: crea la ventana secundaria (`Toplevel`) con el título "Fin de la partida", elige el mensaje según si hubo victoria o derrota y muestra el mensaje, el tiempo final y el botón "Aceptar". También obtiene los colores del tema seleccionado, utiliza `divmod()` para mostrar el tiempo en minutos y segundos y utiliza `grab_set()` para bloquear temporalmente la interacción con la ventana principal hasta cerrar el mensaje. Al cerrar el aviso, el tablero sigue deshabilitado porque `PresentadorJuego` ya lo actualizó con `habilitado=False`; las demás opciones de la ventana principal, como reiniciar o cambiar la dificultad, siguen disponibles.
 
 **Relación con otras clases:**
 
@@ -1399,7 +1397,7 @@ Así, para agregar una nueva forma de colocar minas basta con crear otra clase q
 
 **Métodos:**
 
-- `colocar_minas(tablero, cantidad_minas, excluidas)`: método abstracto que coloca `cantidad_minas` minas en el tablero sin usar las coordenadas `excluidas`. No devuelve nada. Cada subclase debe implementarlo.
+- `colocar_minas(tablero, cantidad_minas, excluidas=frozenset())`: método abstracto que coloca `cantidad_minas` minas en el tablero sin usar las coordenadas incluidas en `excluidas`. El valor predeterminado es un conjunto vacío. No devuelve nada. Cada subclase debe implementarlo.
 
 **Relación con otras clases:**
 
@@ -1423,7 +1421,7 @@ Las coordenadas excluidas son las que `Juego` protege en el primer clic (la casi
 
 **Métodos:**
 
-- `colocar_minas(tablero, cantidad_minas, excluidas)`: elige `cantidad_minas` casillas distintas al azar, fuera de las excluidas, y les pone una mina. Lanza `ValueError` si la cantidad es menor que 1, no es menor que el total de casillas o no cabe en las coordenadas disponibles.
+- `colocar_minas(tablero, cantidad_minas, excluidas=frozenset())`: elige `cantidad_minas` casillas distintas al azar, fuera de las excluidas, y les pone una mina. Lanza `ValueError` si la cantidad es menor que 1, no es menor que el total de casillas o no cabe en las coordenadas disponibles.
 
 **Relación con otras clases:**
 
@@ -1449,7 +1447,7 @@ Su método `construir` hace tres cosas: crea un `Tablero` con las filas y column
 
 - `__init__(estrategia)`: guarda la estrategia de colocación.
 
-- `construir(configuracion, excluidas)`: crea el tablero, coloca las minas fuera de las coordenadas excluidas y calcula las minas vecinas de cada casilla. Devuelve el tablero.
+- `construir(configuracion, excluidas=frozenset())`: crea el tablero, coloca las minas fuera de las coordenadas excluidas y calcula las minas vecinas de cada casilla. El valor predeterminado de `excluidas` es un conjunto vacío. Devuelve el tablero.
 
 **Relación con otras clases:**
 
@@ -1489,7 +1487,7 @@ Depende de `Tablero`, del que lee `total_descubiertas`, `total_casillas` y `tota
 
 Esta clase cuenta los segundos de la partida en un hilo secundario, para no bloquear la interfaz. El hilo es un `daemon`, así que no impide cerrar el programa, y usa un `threading.Event` como bandera para detenerse. El ciclo espera un segundo con `wait(1)` y suma 1; si alguien llama a `detener()`, la espera termina al instante y el hilo se acaba.
 
-`iniciar()` revisa si ya hay un hilo vivo para no crear dos y contar el doble. `detener()` conserva el tiempo, que se muestra al ganar o perder, y `reiniciar()` lo pone en 0 y lo deja detenido, listo para que la siguiente partida lo inicie con la primera jugada. Limitación conocida: si se reinicia justo mientras el hilo está sumando, podría sumar 1 de más; en el juego no ocurre, porque solo se reinicia entre partidas.
+`iniciar()` revisa si ya hay un hilo vivo para no crear dos y contar el doble. `detener()` conserva el tiempo, que se muestra al ganar o perder, y `reiniciar()` lo pone en 0 y lo deja detenido, listo para que la siguiente partida lo inicie con la primera acción válida. Existe una limitación de concurrencia: como `reiniciar()` no espera (`join()`) a que termine el hilo anterior, si se reinicia justo mientras ese hilo está sumando o todavía está terminando, podría producirse una suma adicional o la nueva llamada a `iniciar()` podría encontrar todavía vivo el hilo anterior y no crear uno nuevo. Por eso no debe afirmarse que esta condición sea imposible en el uso normal.
 
 **Atributos:**
 
@@ -1515,7 +1513,7 @@ Esta clase cuenta los segundos de la partida en un hilo secundario, para no bloq
 
 **Relación con otras clases:**
 
-Depende del módulo `threading`. La crea `Main` y la usa `Juego`, que la inicia con la primera jugada, la detiene al ganar o perder y la reinicia en cada partida nueva. La interfaz no la usa directamente: `PresentadorJuego` le pide el tiempo a `Juego` cada segundo con `after`.
+Depende del módulo `threading`. La crea `Main` y la usa `Juego`, que la inicia con la primera jugada, la detiene al ganar o perder y la reinicia en cada partida nueva. La interfaz no la usa directamente: `PresentadorJuego` le pide el tiempo a `Juego` cada segundo con `after`. El contador se inicia con la primera acción válida que hace que `Juego` pase de `SIN_INICIAR` a `EN_CURSO`, incluida la colocación o retirada de una bandera.
 
 ### `EstadoJuego`
 
@@ -1638,9 +1636,9 @@ Tambien se encarga de hacer las validaciones antes de realizar una jugada y de n
 
 - `_jugada_valida(coordenada)`: comprueba que exista un tablero, que la partida no haya terminado y que la coordenada se encuentre dentro del tablero
 
-- `_colocar_minas(coordenada)`: reconstruye el tablero evitando colocar minas en la primera casilla que se descubre y sus vecinas, tambien conserva las banderas que ya se habian colocado, si no hay suficiente espacio protege solamente la primera casilla
+- `_colocar_minas(coordenada)`: reconstruye el tablero evitando colocar minas en la primera casilla que se descubre y sus vecinas; también conserva las banderas que ya se habían colocado. Si no hay suficiente espacio para colocar todas las minas fuera de esa zona, vuelve a construirlo protegiendo solamente la primera casilla.
 
-- `_iniciar_partida()`: si la partida todavia no ha comenzado inicia el temporizador, cambia el estado y notifica que comenzo la partida
+- `_iniciar_partida()`: si la partida todavía no ha comenzado, inicia el temporizador, cambia el estado y notifica que comenzó la partida. Se llama tanto al descubrir una casilla como al colocar o retirar una bandera; por eso la primera acción válida inicia el tiempo.
 
 - `descubrir_casilla(coordenada)`: comprueba que se pueda descubrir la casilla, coloca las minas definitivas si es necesario, descubre las casillas correspondientes y comprueba si el jugador gano o perdio
 

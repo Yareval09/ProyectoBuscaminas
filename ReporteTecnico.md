@@ -1,17 +1,17 @@
 ## 1. Definición del problema
 
-El proyecto consiste en desarrollar una versión del juego Buscaminas utilizando Python que cuente con interfaz gráfica. El programa recibe como entradas la dificultad seleccionada por el usuario y las acciones que se realizan sobre el tablero, las cuales son mediante clicks descubrir casillas y colocar minas.
+El proyecto consiste en desarrollar una versión del juego Buscaminas utilizando Python y una interfaz gráfica. El programa recibe como entradas la dificultad seleccionada por el usuario y las acciones que realiza sobre el tablero, como descubrir casillas y colocar o retirar banderas.
 
-A partir de estas entradas, el se genera un tablero con dimensiones y cantidad de minas que dependen en su totalidad de la dificultad seleccionada. Durante la partida, procesa las acciones del usuario, descubre casillas, permite colocar o retirar banderas y comprueba las condiciones de victoria o derrota.
+A partir de la dificultad seleccionada se construye un tablero con las dimensiones y la cantidad de minas correspondientes. La distribución inicial de minas se vuelve a generar al realizar el primer descubrimiento, protegiendo la casilla seleccionada y sus vecinas para que el primer clic sea seguro. Durante la partida, el programa procesa las acciones del usuario y comprueba las condiciones de victoria o derrota.
 
-Como resultado, el programa muestra gráficamente el estado actualizado del tablero, la cantidad de minas restantes, el tiempo transcurrido y, al finalizar la partida, un mensaje que indica si el usuario ganó o perdió, ofreciendo la posibilidad de iniciar una nueva partida.
+Como resultado, muestra el estado actualizado del tablero, la cantidad de minas restantes y el tiempo transcurrido. Al finalizar, presenta un mensaje que indica si el usuario ganó o perdió y muestra el tiempo final, con una opción para cerrar el aviso.
 
 
 ## 2. Arsenal
 
-Como lenguaje de programación se eligió Python como lenguaje de programación debido a que permite implementar la lógica del juego mediante programación orientada a objetos, facilitando la separación de responsabilidades y la organización del código en diferentes módulos. Además de ser un lenguaje que puede ser denominado como "simple" refiriendonos a su facilidad de lectura. También se considero que cuenta con uan gran cantidad de librerias. Es un lenguaje que también se eligio por el tema de aprendizaje ya que es un lenguaje que no se había utilizado tanto, como por ejemplo java, entre los integrantes del equipo.
+Se eligió Python porque permite implementar la lógica del juego mediante programación orientada a objetos y facilita la separación de responsabilidades y la organización del código en módulos. También se consideró su legibilidad, la cantidad de bibliotecas disponibles y su utilidad como herramienta de aprendizaje, ya que no todos los integrantes del equipo tenían la misma experiencia con este lenguaje que con Java.
 
-Para la interfaz gráfica se utilizó Tkinter, una biblioteca incluida en Python que permite construir ventanas, botones, etiquetas y otros elementos visuales, además de gestionar los eventos generados por las interacciones del usuario. La elección de esta biblioteca fue más que nada porque es aquella que ya venía por defecto incluída con la instalación de Python.
+Para la interfaz gráfica se utilizó Tkinter, una biblioteca incluida en la instalación estándar de Python que permite construir ventanas, botones, etiquetas y otros elementos visuales, además de gestionar los eventos generados por las interacciones del usuario. Se eligió principalmente porque estaba disponible sin instalar dependencias adicionales.
 
 
 ## 3. Análisis del Problema
@@ -19,59 +19,59 @@ Para la interfaz gráfica se utilizó Tkinter, una biblioteca incluida en Python
 1. Se tendrán 3 niveles de dificultad que determinan tamaño del tablero y cantidad de minas.
 Fácil (9 filas x 9 columnas) con 10 minas
 Medio (16 filas x 16 columnas) con 40 minas
-Dficil (16 filas x 30columnas) con 99 minas
+Difícil (16 filas x 30 columnas) con 99 minas
 
-2. Las minas se colocan aleatoriamente
+2. Las minas se colocan aleatoriamente. Al realizar el primer descubrimiento, se genera nuevamente la distribución para excluir la casilla seleccionada y sus vecinas. Si no hay suficientes posiciones disponibles para proteger toda esa zona, se protege únicamente la casilla seleccionada.
 
-3. El usuario esta limitado a seleccionar un nivel de dificultad por partida. También a poder hacer click izquierdo para destapar una casilla o click derecho para colocar una bandera. En caso de abrir una mina o descubrir todas las casillas sin activar ninguna mina una pantalla de derrota o victoria será mostrada. Posteriormente puedes inciar una nueva partida.
+3. El usuario selecciona un nivel de dificultad para cada partida. De manera predeterminada, el clic izquierdo descubre una casilla y el clic derecho coloca o retira una bandera; la interfaz también permite seleccionar un modo de interacción para usar el clic izquierdo con banderas. Si descubre una mina, pierde; si descubre todas las casillas sin mina, gana. Después puede iniciar una nueva partida.
 
-4. El usuario podra ver cuantas minas restan y el tiempo que transcurre en todo momento durante la partida.
+4. El usuario podrá ver cuántas minas restan y el tiempo transcurrido. El temporizador comienza con la primera acción válida que inicia la partida, ya sea descubrir una casilla o colocar o retirar una bandera.
 
 ### Casos límite
-1. Las casillas en orillas y esquinas deberán tener en cuenta que las casillas vecinas deben estar en el limite del tablero.
+1. Las casillas de los bordes y las esquinas deben considerar únicamente las vecinas que se encuentran dentro de los límites del tablero.
 
-2. El seleccionar una casilla sin mina esta deberá mostrarse, y en caso de que tenga vecinos en la misma condición deberá expandirse hasta el limite donde las casillas vuelvan a tener número, es decir, que estas tengan minas vecinas.
+2. Al seleccionar una casilla sin mina, esta debe mostrarse. Si no tiene minas vecinas, también deben descubrirse las casillas vacías adyacentes; la expansión se detiene al llegar a casillas que tienen minas vecinas.
 
-3. La interacción con una casilla esta limitada a poner y quitar banderas o descubrir la casilla.
+3. Las acciones permitidas sobre una casilla son descubrirla o colocar y retirar una bandera, siempre que su estado lo permita.
 
-4. Una vez terminada la partida, ya sea victoria o derrota, no puedes hacer nada para modificar el estado de la partida, la única opción disponible es iniciar una nueva partida.
+4. Una vez terminada la partida, ya sea por victoria o derrota, el tablero queda deshabilitado y no acepta más jugadas. El usuario puede cerrar la ventana del resultado y utilizar las opciones de la interfaz, como reiniciar o seleccionar otra dificultad.
 
 
 ### Requisitos funcionales
 1. Seleccionar una dificultad debe cambiar el tamaño del tablero y la cantidad de minas.
 
-2. Deberá haber un panel que muestre tiempo, el estado, minas restantes y un botón para seleccionar dificultad
+2. La interfaz debe mostrar el tiempo, el estado de la partida y las minas restantes, además de ofrecer un selector de dificultad y un botón para reiniciar
 
-3. Click izquierdo debe descubrir casillas
+3. El clic izquierdo debe descubrir casillas cuando está seleccionado el modo de descubrimiento
 
-4. Click derecho debe colocar o quitar banderas
+4. El clic derecho debe colocar o quitar banderas; también se puede seleccionar el modo de banderas para realizar esta acción con el clic izquierdo
 
 5. Al descubrir una casilla, siempre y cuando no sea mina, mostrará el número de minas vecinas.
 
-6. Si descubres una casilla vacía, y hay más casillas vacías como vecinas, automaticamente deben descubrirse.
+6. Si descubres una casilla vacía, y hay más casillas vacías como vecinas, automáticamente deben descubrirse.
 
 7. Casillas descubiertas no se vuelven a descubrir.
 
-8. A partir de la primera casilla descubierta, corre el tiempo.
+8. El temporizador comienza con la primera acción válida que inicia la partida: descubrir una casilla o colocar o retirar una bandera.
 
 9. Descubrir una mina termina la partida.
 
 10. Si todas las casillas sin mina son descubiertas termina la partida.
 
-11. Terminada la partida el tablero no acepta clicks
+11. Terminada la partida el tablero no acepta clics
 
-12. Ya sea victoria o derrota, surge una ventana que indica si ganaste o perdiste, el tiempo transcurrido y un botón para aceptar, que al ser presionado destruye la ventana, dejando como única opción reiniciar la partida.
+12. Ya sea por victoria o derrota, aparece una ventana secundaria que indica el resultado y el tiempo transcurrido en formato minutos:segundos. Incluye un botón «Aceptar» que cierra esa ventana. Mientras el aviso está abierto, la ventana principal queda bloqueada; después de cerrarlo, el tablero continúa deshabilitado, pero el usuario puede reiniciar la partida o seleccionar otra dificultad.
 
 ### Requisitos no funcionales.
 1. La interfaz debe ser sencilla.
-2. El codigo tiene una organización clasificada en controlador, modelo y vista.
-3. La lógica del juego se separa de la interfaz gráfica.
-4. El programa juego respeta las reglas del buscaminas
+2. El código está organizado en tres partes: controlador, modelo y vista.
+3. La lógica del juego está separada de la interfaz gráfica.
+4. El programa respeta las reglas del Buscaminas.
 
 
 ## 4. Patrones de diseño
 ### Observer
-Uno de los requisitos que tiene nuestro proyecto es que el motor (modelo) no debe depender de la interfaz , es decir, que no podiamos hacer que la clase Juego actualizará por si misma los componentes visuales como PanelTablero, PanelEstado y FinPartida. Pare resolver el querer comunicar los cambios que ocurren durante una partida con la interfaz gráfica se implemento el patrón Observer.
+Uno de los requisitos que tiene nuestro proyecto es que el motor (modelo) no debe depender de la interfaz , es decir, que no podiamos hacer que la clase Juego actualizará por si misma los componentes visuales como PanelTablero, PanelEstado y FinPartida. Para resolver el querer comunicar los cambios que ocurren durante una partida con la interfaz gráfica se implemento el patrón Observer.
 El motivo de elegir este patrón fue debido a que el proyecto lo planteo como una sugerencia y viendo el requisito minimo fue bastante fácil tomar la decisión de implementarlo.
 
 La aplicación se ve en tres clases. 
@@ -98,7 +98,7 @@ def agregar_observador(self, observador: Observador) -> None:
 
 Usando este método guardamos una referencia al objeto `presentador`, que hace referencia a la clase `PresentadorJuego`.
 
-El método `notificar_Observadores()` recibirá un evento y llamará al método actualizar de cada observador.
+El método `notificar_observadores()` recibirá un evento y llamará al método actualizar de cada observador.
 
 
 ```python
@@ -125,7 +125,7 @@ Lo cual guarda al `PresentadorJuego` en la lista de observadores.
 
 Es decir que cuando se ejecute `notificar_observadores` en `Juego` este recibirá las notificaciones y se ejecutara el método `actualizar()`, lo que actualizará los elementos visuales.
 
-En otras palabras PresentadorJuego recibe el evento, lo identifica y actualiza su respectivo componenete.
+En otras palabras PresentadorJuego recibe el evento, lo identifica y actualiza su respectivo componente.
 
 
 ### Strategy
@@ -137,8 +137,8 @@ Strategy se establece en el codigo iniciando por `ColocaciónMinas`, la cual pid
 
 
 ```python
-    def colocar_minas(self, tablero: Tablero, cantidad_minas: int) -> None:
-        """Coloca `cantidad_minas` minas en el tablero."""
+    def colocar_minas(self, tablero: Tablero, cantidad_minas: int, excluidas=frozenset()) -> None:
+        """Coloca `cantidad_minas` minas evitando las coordenadas excluidas."""
         pass
 ```
 
@@ -154,10 +154,12 @@ Ahora al ver la clase de `ConstructorTablero` podemos observar:
     self._estrategia = estrategia
 ```
 
-Lo que nos indica que al crear un objeto de `ConstructorTablero` debemos propircuonar uan estrategia de tipo ColocaciónMinas. Entonces el constructor no tiene neccesidad de saber la forma en que se colocan las minas, solo debe saber que debe estar implementado el método `colocar_minas()`. Una vez creado el tablero tneemos:
+Lo que nos indica que al crear un objeto de `ConstructorTablero` debemos proporcionar una estrategia de tipo ColocaciónMinas. Entonces el constructor no tiene necesidad de saber la forma en que se colocan las minas, solo debe saber que debe estar implementado el método `colocar_minas()`. Una vez creado el tablero tenemos:
 
 ```python
     self._estrategia.colocar_minas(tablero, configuracion.minas, excluidas)
 ```
 
-Esto colocara las minas cuando se construye el tablero.
+Esto coloca las minas al construir el tablero. El parámetro `excluidas` permite reservar determinadas coordenadas; `Juego` lo utiliza al generar la distribución definitiva durante el primer descubrimiento para proteger la primera casilla y sus vecinas. Si no caben todas las minas fuera de esa zona, `Juego` vuelve a construir el tablero protegiendo únicamente la casilla seleccionada.
+
+En este proyecto, `ConstructorTablero` centraliza los pasos de creación y preparación del tablero, por lo que se utiliza la idea de Builder. No implementa una interfaz fluida ni todas las variantes del patrón Builder clásico.

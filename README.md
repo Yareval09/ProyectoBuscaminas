@@ -54,6 +54,16 @@ En macOS, si Python se instaló con Homebrew: `brew install python-tk`.
 
 > **Importante:** el comando debe ejecutarse desde la carpeta raíz, no desde dentro de `src`. Si no, Python no encuentra los módulos y aparece el error `No module named 'src'`.
 
+## Ejecutar las pruebas
+
+Desde la carpeta raíz del proyecto, ejecuta:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Las pruebas utilizan únicamente `unittest`, incluido en Python, y una estrategia de colocación determinista para que los resultados no dependan del azar.
+
 ## Cómo se juega
 
 | Acción | Qué hace |
