@@ -586,10 +586,224 @@ Se ejecutaron con `python3 -m unittest discover -s tests -t . -v`.
 
 *completar: resultado de la ejecución y qué se corrigió si algo falló.*
 
+### Prompt 24: Organizacion y desarrollo de las clases
+
+**Herramienta:**
+
+ChatGPT
+
+Al principio se uso Gemini pero como ChatGPT daba explicaciones mas 
+detalladas y mas completas se descarto el uso de Gemini 
+
+**Prompt usado:**
+
+> Me tocaron las siguientes clases para mi proyecto de Modelado y Programacion;`EstadoJuego`, `EventoJuego`, `Observador`, `Juego`
+`ControladorJuego`
+
+Se explico de que era el proyecto, lo que se necesitaba hacer, las indicaciones del profesor y la organizacion que ya teniamos
+
+> Como me recomiendas empezar?, necesito las clases de alguno de mis compañeros antes de empezar a hacer las mias?
+
+**¿Por qué se usó la herramienta?**
+
+Queria saber en que orden me convenia hacer mis clases, ya que algunas dependian de las clases de mis compañeros y no sabia hasta que punto podia avanzar sin tener el codigo de ellos
+
+**Qué se aceptó tal cual:**
+
+El orden que sugirio para hacer las clases, empezando por `EstadoJuego`, `EventoJuego` y `Observador`, dejando `Juego` y `ControladorJuego` para despues
+
+**Qué se corrigió o descartó, y por qué:**
+
+Como empece antes que mis compañeros, tuve que corregir `Juego` en varias ocaciones conforme mis compa;eros agregaban sus partes del trabajo
 
 
+### Prompt 25: Validaciones de EstadoJuego
+
+**Herramienta:**
+
+ChatGPT
+
+**Prompt usado:**
+
+> Crees que sea mejor tener un metodo en EstadoJuego para saber si puedo descubrir una casilla y otro para saber si puedo colocar una bandera, o seria mejor tener un solo metodo que me diga si la partida ya termino y hacer las demas validaciones en Juego?
+
+**¿Por qué se usó la herramienta?**
+
+Al hacer `EstadoJuego` me di cuenta de que algunas de las condiciones que necesitaba comprobar eran practicamente las mismas, queria saber si realmente necesitaba tener varios metodos para hacer esas comprobaciones
+
+**Qué se aceptó tal cual:**
+
+Usamos un enumerado para representar los cuatro estados del juego y un metodo llamado `esta_terminada()` para saber si la partida ya termino
+
+**Qué se corrigió o descartó, y por qué:**
+
+Quitamos los metodos `permite_descubrir()` y `permite_bandera()` que se consideraron al inicio ya que ambos comprobaban practicamente lo mismo y podiamos hacer esas comprobaciones desde `Juego`
 
 
+### Prompt 26: Implementacion del patron Observer
+
+**Herramienta:**
+
+ChatGPT
+
+**Prompt usado:**
+
+> Teniendo en cuenta como tenemos organizadas las clases, como crees que seria mejor implementar Observer, como me recomiendas manejar los eventos y las notificaciones desde Juego para que mis compañeros puedan utilizarlos en sus clases?
+
+**¿Por qué se usó la herramienta?**
+
+Queria ver como implementar mejor Observer, principalmente como organizar los eventos y las notificaciones para que mi compañero pudiera utilizarlos al hacer la interfaz
+
+**Qué se aceptó tal cual:**
+
+Usamos un enumerado llamado `EventoJuego` para guardar los eventos y una clase abstracta `Observador` con el metodo `actualizar()`, tambien agregamos una lista en `Juego` para guardar los observadores y los metodos para agregarlos, eliminarlos y notificarlos
+
+**Qué se corrigió o descartó, y por qué:**
+
+Decidimos pasarle solamente el evento al observador en lugar de pasarle toda la informacion de la partida, ya que puede consultar en `Juego` la informacion que necesite
+
+
+### Prompt 27: Responsabilidades de ControladorJuego
+
+**Herramienta:**
+
+ChatGPT
+
+**Prompt usado:**
+
+> Para el controlador crees que sea mejor que reciba directamente una Coordenada o que reciba la fila y la columna y construya la coordenada, tambien deberia comprobar si la jugada es valida antes de llamar a Juego o es mejor dejar esas comprobaciones en Juego?
+
+**¿Por qué se usó la herramienta?**
+
+Queria saber que tanto debia hacer el controlador, ya que algunas de las cosas que podia hacer el controlador eran cosas que tambien podia hacer dentro de `Juego` y no queria repetir codigo
+
+**Qué se aceptó tal cual:**
+
+Hicimos que el controlador recibiera la fila y la columna de la casilla, creara una `Coordenada` y se la pasara a `Juego`, tambien agregamos un metodo para crear una nueva partida con la dificultad que recibe de la interfaz
+
+**Qué se corrigió o descartó, y por qué:**
+
+Dejamos las validaciones dentro de `Juego`, ya que no tenia mucho sentido hacer las mismas comprobaciones en el controlador y despues volver a hacerlas en `Juego`
+
+
+### Prompt 28: Revision de las clases durante su desarrollo
+
+**Herramienta:**
+
+ChatGPT
+
+**Prompt usado:**
+
+> Revisa esta clase y dime si puedo mejorar algo o si hay algun error
+
+Este prompt se uso muchas veces para revisar las clases, normalmente le pasaba el codigo que tenia para que lo revisara antes de continuar
+
+**¿Por qué se usó la herramienta?**
+
+Queria asegurarme de que las clases que iba haciendo estuvieran bien antes de empezar con las siguientes, tambien queria saber si habia alguna forma mas sencilla de hacer algunas cosas que ya habia programado
+
+**Qué se aceptó tal cual:**
+
+La mayoria de veces eran correcciones de sintaxis, en otras ocasiones tambien se aceptaron algunas recomendaciones para mejorar el codigo
+
+Por ejemplo, comprobar que un observador no estuviera registrado antes de agregarlo a la lista, comprobar que existiera antes de eliminarlo y separar las validaciones de las jugadas en un metodo para no tener que repetirlas en otros metodos de `Juego`
+
+**Qué se corrigió o descartó, y por qué:**
+
+Algunas veces Chat proponia agregar mas metodos de los que necesitabamos o cambiar partes del codigo que ya funcionaban, en esos casos preferi mantener lo que ya tenia
+
+
+### Prompt 29: Desarrollo de la clase Juego
+
+**Herramienta:**
+
+ChatGPT
+
+**Prompt usado:**
+
+> Como consideras que deberia ir construyendo la clase Juego?, que metodos me recomiendas hacer primero y cuales seria mejor dejar para cuando tenga las clases de mis compañeros?
+
+**¿Por qué se usó la herramienta?**
+
+`Juego` era la clase mas grande de las que me tocaron y era la que mas dependia de las clases de mis compañeros, queria ir haciendo la clase por partes para entender bien que hacia cada metodo antes de pasar al siguiente
+
+**Qué se aceptó tal cual:**
+
+El orden que sugirio para hacer los metodos, empezando por el constructor, los atributos y los metodos para consultar el estado, el tablero y el tiempo, despues los metodos de los observadores, la creacion de partidas y finalmentepor ultimo los metodos para descubrir casillas, colocar banderas y terminar la partida
+
+**Qué se corrigió o descartó, y por qué:**
+
+Fui cambiando algunos metodos conforme mis compañeros iban terminando sus clases
+
+### Prompt 30: Dependencias entre las clases del equipo
+
+**Herramienta:**
+
+ChatGPT
+
+**Prompt usado:**
+
+> De las clases de mis compañeros cuales dependen de mi y viceversa, que tengo que tener en cuenta al hacer mis metodos para que sean compatibles con los suyos?
+
+**¿Por qué se usó la herramienta?**
+
+Como cada quien estaba haciendo sus clases por separado necesitaba saber que metodos de mis compañeros iba a utilizar y que metodos de mis clases iban a utilizar ellos, para poder ponernos de acuerdo y evitar problemas al juntar todo el codigo
+
+**Qué se aceptó tal cual:**
+
+Realmente solo me explicaco como se relacionaban nuestras clases, cuales clases necesitaban `Juego` y los metodos que necesitaba tener el controlador para que la interfaz pudiera comunicarse con el juego
+
+**Qué se corrigió o descartó, y por qué:**
+
+Se cambiaron algunos nombres de metodos, parametros y la forma  de acceder a los atributos conforme los demas iban terminando sus clases
+
+
+### Prompt 32: Revision de los cambios del repositorio
+
+**Herramienta:**
+
+ChatGPT
+
+**Prompt usado:**
+
+> Revisa los cambios que hicieron mis compañeros en el repositorio y asegurate de que todo funcione bien con nuestras clases, dime si necesito cambiar algo de lo que ya hice
+
+Este prompt tambien se utilizo varias veces, principalmente cada vez que se hacian cambios o agregaban nuevas clases al repositorio
+
+**¿Por qué se usó la herramienta?**
+
+Queria asegurarme de que los cambios que iban haciendo mis compañeros no causaran problemas con mis clases y que tampoco mis cambios causaran problemas con las suyas
+
+**Qué se aceptó tal cual:**
+
+Las correcciones relacionadas con los nombres de los metodos y los parametros que recibian, tambien sobre como se comunicaban las clases de la interfaz con el controlador y con `Juego`
+
+**Qué se corrigió o descartó, y por qué:**
+
+Corregi algunas llamadas a metodos y formas de acceder a los atributos que no coincidian con el codigo de los demas
+
+
+### Prompt 33: Mejoras en la interfaz y sistema de temas
+
+**Herramienta:**
+
+ChatGPT
+
+**Prompt usado:**
+
+> Hay alguna forma de hacer que la interfaz se vea mejor, ponerle color o establecer un sistema de themes, oscuro, claro o de otros colores, sin modificar demasiado lo que mis compañeros ya hicieron?
+
+**¿Por qué se usó la herramienta?**
+
+Aunque la interfaz ya funcionaba ver si se podia mejorar su apariencia sin afectar mucho a lo que mis compa;eros ya habian echo, pero conforme lo fui hablando con Chat, la idea fue evolucionando un poco, y al final decidi por agregar temas para cambiar la apariencia
+
+**Qué se aceptó tal cual:**
+
+Creamos un archivo llamado `Temas.py` para guardar los colores de los tres temas, oscuro, pastel y verde, las paletas de colores fueron elegidas por Chat, se agrego un selector para cambiar entre ellos sin reiniciar la partida, tambien cambio la distribucion de los componentes, los colores de las casillas y los numeros, agregamos los botones para descubrir y poner banderas y ajustamos el tamaño del tablero al tamaño de la ventana
+
+**Qué se corrigió o descartó, y por qué:**
+
+En un principio se propuso utilizar `Canvas` para dibujar las casillas, hicimos una primera version utilizando Canvas pero para hacerlo se tendria que cambiar bastante del codigo original de mi compa;ero, cosa que no queria hacer
 
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -825,23 +1039,23 @@ Para actualizar el tablero se obtienen la casilla, el botón y el texto de cada 
 
 **Métodos:**
 
-- `__init__(master, controlador)`: crea el panel y guarda el controlador.
+- `__init__(master, controlador)`: crea el panel y guarda el controlador. Tambien inicializa el tema, crea el contenedor de los botones y asocia un evento para detectar cuando cambia el tamaño del panel.
 
-- `actualizar_tablero(tablero, mostrar_minas, habilitado)`: actualiza el texto, color  y el estado de cada botón según las casillas del tablero.
+- `actualizar_tablero(tablero, mostrar_minas, habilitado)`: actualiza el texto, color  y el estado de cada botón según las casillas del tablero. Guarda tambien la informacion del tablero para poder actualizarlo cuando se cambia de tema sin tener que crear una nueva partida.
 
-- `_crear_botones(filas, columnas)`: crea un botón por cada posición del tablero y asocia los eventos de clic.
+- `_crear_botones(filas, columnas)`: crea un botón por cada posición del tablero y asocia los eventos de clic. Los botones se crean dentro del contenedor y se distribuyen de manera uniforme para poder ajustar su tamaño.
 
 - `_obtener_texto(casilla, mostrar_minas)`: determina qué texto aparece en una casilla según si tiene mina, bandera o está cubierta.
 
 - `_obtener_colores(casilla, mostrar_minas)`: determina los colores de fondo y texto de cada casilla.
 
-- `_clic_derecho(evento, fila, columna)`: avisa al controlador de que se pulsó el botón derecho.
+- `_clic_derecho(evento, fila, columna)`: avisa al controlador de que se pulsó el botón derecho. Antes comprueba que el tablero siga habilitado.
 
 - `_coordenada(fila, columna)`: convierte los índices en una `Coordenada` del modelo.
 
-- `aplicar_tema(tema)`: aplica los colores y estilos del tema visual.
+- `aplicar_tema(tema)`: aplica los colores y estilos del tema visual. Utiliza los botones que ya existen sin tener que crearlos nuevamente.
 
-- `_ajustar_tamano(evento)`: ajusta el tamaño y la distribución del tablero cuando cambia el tamaño del panel.
+- `_ajustar_tamano(evento)`: ajusta el tamaño y la distribución del tablero cuando cambia el tamaño del panel. Calcula el tamaño de las casillas tomando en cuenta el espacio disponible y la cantidad de filas y columnas, centra el contenedor y ajusta el tamaño de letra de los botones.
 
 - `_clic_izquierdo(fila, columna)`: comprueba si el tablero está habilitado. Si está seleccionado el modo bandera, avisa al controlador mediante `clic_derecho`; de lo contrario, utiliza `clic_izquierdo`.
 
@@ -851,6 +1065,9 @@ Para actualizar el tablero se obtienen la casilla, el botón y el texto de cada 
 **Relación con otras clases:**
 
 Depende del controlador, al que avisa de los clics, y de `Tablero`, `Casilla` y `Coordenada` para leer lo que debe mostrar. Es utilizada por `PresentadorJuego`, que la actualiza cuando cambia el modelo, y se coloca dentro de `VentanaPrincipal`.
+
+Utiliza tambien `Temas.py` para obtener los colores iniciales y recibe los cambios de tema y del modo de juego desde `VentanaPrincipal`.
+
 
 ### `PanelEstado`
 
@@ -885,10 +1102,11 @@ Esta clase se encarga de mostrar la información del estado actual de la partida
 
 **Métodos:**
 
-- `__init__(master, controlador, barra_reinicio=None)` : crea el panel, las etiquetas, las tarjetas y el botón de reinicio, además de organizar los elementos y aplicar el tema visual.
+- `__init__(master, controlador, barra_reinicio=None)` : crea el panel, las etiquetas, las tarjetas y el botón de reinicio, además de organizar los elementos y aplicar el tema visual. Se agrego el parametro opcional `barra_reinicio` para poder colocar el boton en la parte superior de la ventana sin tener que cambiar la clase encargada de crearlo.
+
 - `establecer_dificultad(dificultad)`: almacena la dificultad.
 
-- `actualizar_estado(estado, tiempo, minas_restantes)`: actualiza las etiquetas de estado, tiempo y minas restantes.
+- `actualizar_estado(estado, tiempo, minas_restantes)`: actualiza las etiquetas de estado, tiempo y minas restantes. Utiliza `divmod()` para mostrar el tiempo en minutos y segundos, tambien modifica los mensajes del estado y llama a `_color_estado()` para actualizar su color.
 
 - `_reiniciar()`: se comunica con el controlador para iniciar una nueva partida.
 
@@ -899,6 +1117,8 @@ Esta clase se encarga de mostrar la información del estado actual de la partida
 **Relación con otras clases:**
 
 Depende del controlador, al que le pide una nueva partida. Es actualizada por `PresentadorJuego` y se coloca dentro de `VentanaPrincipal`.
+
+Utiliza `Temas.py` para obtener los colores iniciales y recibe los cambios de tema desde `VentanaPrincipal`.
 
 ### `PresentadorJuego`
 
@@ -932,7 +1152,7 @@ Al crearse, la clase se registra a sí misma como observador del juego y crea la
 
 - `actualizar(evento)`: recibe un evento del modelo y actualiza la interfaz según de cuál se trate.
 
-- `_actualizar_tablero(mostrar_minas)`: obtiene el tablero del juego y le pide a `PanelTablero` que se actualice. No hace nada si todavía no hay tablero.
+- `_actualizar_tablero(mostrar_minas)`: obtiene el tablero del juego y le pide a `PanelTablero` que se actualice. No hace nada si todavía no hay tablero. Se agrego el parametro `habilitado` al llamar a `actualizar_tablero()`, utilizando `esta_terminada()` para deshabilitar los botones cuando termina la partida.
 
 - `_actualizar_estado()`: obtiene el estado, el tiempo y el tablero, calcula las minas restantes (minas totales menos banderas puestas) y le pide a `PanelEstado` que se actualice.
 
@@ -982,6 +1202,8 @@ Se define un método `_cambiar_dificultad`, que se conecta al menú, y un métod
 
 Depende de `NivelesDificultad`, que define los niveles disponibles y entrega la configuración de cada uno, de `PanelEstado` (a quien le informa la dificultad), del controlador (a quien le pide la nueva partida) y de `StringVar` y `OptionMenu` de Tkinter. Se coloca dentro de `VentanaPrincipal`.
 
+Recibe los colores del tema seleccionado desde `VentanaPrincipal`.
+
 ### `FinPartida`
 
 **Archivo:**
@@ -1000,11 +1222,14 @@ Esta clase muestra gráficamente el resultado de una partida. Genera una segunda
 
 - `__init__(master)`: guarda la ventana principal.
 
-- `mostrar(victoria, tiempo)`: crea la ventana secundaria (`Toplevel`) con el título "Fin de la partida", elige el mensaje según si hubo victoria o derrota y muestra el mensaje, el tiempo final y el botón "Aceptar".
+- `mostrar(victoria, tiempo)`: crea la ventana secundaria (`Toplevel`) con el título "Fin de la partida", elige el mensaje según si hubo victoria o derrota y muestra el mensaje, el tiempo final y el botón "Aceptar". Ahora tambien obtiene los colores del tema seleccionado, utiliza `divmod()` para mostrar el tiempo en minutos y segundos y utiliza `grab_set()` para que no se pueda interactuar con la ventana principal hasta cerrar el mensaje.
 
 **Relación con otras clases:**
 
 Utiliza `Toplevel`, `Label` y `Button` de Tkinter. Es creada y utilizada por `PresentadorJuego`, que llama a `mostrar` cuando recibe los eventos de victoria o derrota.
+
+Tambien utiliza el atributo `tema_actual` de `VentanaPrincipal` para obtener los colores de la ventana.
+
 
 ### `VentanaPrincipal`
 
@@ -1054,7 +1279,7 @@ Esta clase crea la ventana principal: le coloca el título "Buscaminas", define 
 
 **Métodos:**
 
-- `__init__(controlador, juego)`: configura la ventana, crea y coloca los componentes, guarda la dificultad inicial en el panel de estado y le pide al controlador la primera partida.
+- `__init__(controlador, juego)`: configura la ventana, crea y coloca los componentes, guarda la dificultad inicial en el panel de estado y le pide al controlador la primera partida. Tambien establece un tamaño minimo para la ventana de 640x480, obtiene el tema predeterminado, crea los selectores y los botones del modo de juego y aplica los colores a los componentes antes de iniciar la partida.
 
  - `cambiar_tema(nombre)`: obtiene el tema seleccionado mediante `obtener_tema(nombre)`, actualiza la variable que almacena su nombre y llama a `aplicar_tema()` para actualizar los colores de la interfaz.
 
@@ -1065,6 +1290,9 @@ Esta clase crea la ventana principal: le coloca el título "Buscaminas", define 
 **Relación con otras clases:**
 
 Hereda de `tk.Tk`. Depende de `PanelEstado`, `SelectorDificultad`, `PanelTablero` y `PresentadorJuego`, que crea y coloca en la ventana, y recibe el controlador y el juego para pasárselos a esos componentes. Es utilizada por `Main`.
+
+Utiliza tambien `Temas.py` para obtener los colores y los nombres de los temas disponibles, desde esta clase se cambia el tema de los demas componentes de la interfaz.
+
 
 ### `Main`
 
@@ -1288,3 +1516,214 @@ Esta clase cuenta los segundos de la partida en un hilo secundario, para no bloq
 **Relación con otras clases:**
 
 Depende del módulo `threading`. La crea `Main` y la usa `Juego`, que la inicia con la primera jugada, la detiene al ganar o perder y la reinicia en cada partida nueva. La interfaz no la usa directamente: `PresentadorJuego` le pide el tiempo a `Juego` cada segundo con `after`.
+
+### `EstadoJuego`
+
+**Archivo:**
+
+`EstadoJuego.py`
+
+**Explicación breve del código:**
+
+Utilizamos un enumerado para guardar los posibles estados de la partida, tambien agregamos un metodo para saber si la partida ya termino y asi no tener que estar comparando los estados de victoria y derrota cada vez que necesitemos comprobarlo
+
+**Atributos:**
+
+- `SIN_INICIAR`: la partida todavia no ha comenzado
+- `EN_CURSO`: la partida ya comenzo
+- `GANADA`: el jugador gano la partida
+- `PERDIDA`: el jugador perdio la partida
+
+**Métodos:**
+
+- `esta_terminada()`: devuelve `True` si la partida se encuentra en el estado `GANADA` o `PERDIDA`, de lo contrario devuelve `False`
+
+**Relación con otras clases:**
+
+La utilizan `Juego` y `PresentadorJuego` para consultar el estado de la partida
+
+
+### `EventoJuego`
+
+**Archivo:**
+
+`EventoJuego.py`
+
+**Explicación breve del código:**
+
+Al igual que en `EstadoJuego` utilizamos un enumerado, pero en este caso para guardar los eventos que necesitamos comunicar a los observadores conforme ocurren cosas en la partida
+
+**Atributos:**
+
+- `NUEVA_PARTIDA`: se creo una nueva partida
+- `PARTIDA_INICIADA`: comenzo la partida
+- `CASILLA_DESCUBIERTA`: se descubrieron una o varias casillas
+- `BANDERA_MODIFICADA`: se coloco o retiro una bandera
+- `VICTORIA`: el jugador gano
+- `DERROTA`: el jugador perdio
+
+**Métodos:**
+
+No tiene metodos
+
+**Relación con otras clases:**
+
+Es utilizada por `Juego`, `Observador` y `PresentadorJuego` para comunicar e identificar los eventos de la partida
+
+
+### `Observador`
+
+**Archivo:**
+
+`Observador.py`
+
+**Explicación breve del código:**
+
+Creamos una clase abstracta con un metodo que deben tener las clases que quieran recibir los eventos de `Juego`, de esta forma `Juego` no necesita saber que hace cada observador con los eventos que recibe
+
+**Atributos:**
+
+No tiene atributos propios.
+
+**Métodos:**
+
+- `actualizar(evento)`: recibe un evento, las clases que hereden de `Observador` deben implementar este metodo
+
+**Relación con otras clases:**
+
+Es utilizada por `Juego` para notificar los eventos, `PresentadorJuego` hereda de esta clase para poder recibirlos
+
+
+### `Juego`
+
+**Archivo:**
+
+`Juego.py`
+
+**Explicación breve del código:**
+
+Se encarga de manejar las acciones de la partida pero utiliza las clases de los demas para cosas como construir el tablero, expandir las casillas, contar el tiempo y saber si el jugador gano
+
+Tambien se encarga de hacer las validaciones antes de realizar una jugada y de notificar a los observadores conforme va cambiando la partida
+
+**Atributos:**
+
+- `estado`: guarda el estado actual de la partida
+- `observadores`: lista de los observadores registrados
+- `tablero`: guarda el tablero actual
+- `dificultad`: guarda la dificultad seleccionada
+- `minas_colocadas`: indica si ya se colocaron las minas definitivas del tablero
+- `constructor_tablero`: se utiliza para construir el tablero
+- `expansion`: se utiliza para expandir las casillas vacias
+- `temporizador`: se encarga de contar el tiempo
+- `evaluador_victoria`: se utiliza para saber si el jugador gano.
+
+**Métodos:**
+
+- `__init__(constructor_tablero, expansion, temporizador, evaluador_victoria)`: inicializa los atributos y guarda los objetos que va a utilizar durante la partida
+
+- `obtener_estado()`: devuelve el estado de la partida
+
+- `obtener_tablero()`: devuelve el tablero actual
+
+- `obtener_tiempo()`: consulta el tiempo transcurrido en el temporizador
+
+- `agregar_observador(observador)`: agrega un observador si todavia no se encuentra en la lista
+
+- `eliminar_observador(observador)`: elimina un observador si se encuentra en la lista
+
+- `notificar_observadores(evento)`: recorre una copia de la lista de observadores y llama al metodo `actualizar()` de cada uno
+
+- `nueva_partida(dificultad)`: crea un tablero con la dificultad recibida, reinicia el temporizador, restablece el estado del juego y notifica que se creo una nueva partida
+
+- `_jugada_valida(coordenada)`: comprueba que exista un tablero, que la partida no haya terminado y que la coordenada se encuentre dentro del tablero
+
+- `_colocar_minas(coordenada)`: reconstruye el tablero evitando colocar minas en la primera casilla que se descubre y sus vecinas, tambien conserva las banderas que ya se habian colocado, si no hay suficiente espacio protege solamente la primera casilla
+
+- `_iniciar_partida()`: si la partida todavia no ha comenzado inicia el temporizador, cambia el estado y notifica que comenzo la partida
+
+- `descubrir_casilla(coordenada)`: comprueba que se pueda descubrir la casilla, coloca las minas definitivas si es necesario, descubre las casillas correspondientes y comprueba si el jugador gano o perdio
+
+- `alternar_bandera(coordenada)`: comprueba que se pueda modificar la bandera, inicia la partida si es necesario, coloca o retira la bandera y notifica el cambio
+
+- `_finalizar_partida(estado)`: detiene el temporizador, cambia el estado de la partida y notifica si el jugador gano o perdio
+
+**Relación con otras clases:**
+
+Utiliza `EstadoJuego`, `EventoJuego` y `Observador`, tambien utiliza `ConstructorTablero`, `CasillasVacias`, `Temporizador` y `EvaluadorVictoria` para realizar las diferentes acciones de la partida
+
+`ControladorJuego` le comunica las acciones del jugador y `PresentadorJuego` consulta la informacion que necesita mostrar en la interfaz
+
+
+### `ControladorJuego`
+
+**Archivo:**
+
+`ControladorJuego.py`
+
+**Explicación breve del código:**
+
+Sirve para comunicar lo que hace el jugador en la interfaz a `Juego`
+
+**Atributos:**
+
+- `juego`: guarda la instancia de `Juego`
+
+**Métodos:**
+
+- `__init__(juego)`: recibe y guarda la instancia de `Juego`
+
+- `nueva_partida(dificultad)`: le pide a `Juego` que cree una partida con la dificultad recibida
+
+- `clic_izquierdo(fila, columna)`: crea una coordenada y llama al metodo `descubrir_casilla()` de `Juego`
+
+- `clic_derecho(fila, columna)`: crea una coordenada y llama al metodo `alternar_bandera()` de `Juego`
+
+**Relación con otras clases:**
+
+Utiliza `Juego`, `Coordenada` y `ConfiguracionDificultad`, las clases de la interfaz lo utilizan para comunicar las acciones del jugador
+
+
+### `Temas`
+
+**Archivo:**
+
+`Temas.py`
+
+**Explicación breve del código:**
+
+Guarda las paletas de colores y da una forma de consultarlas, utilizamos las mismas claves para los tres temas para que se puedan cambiar los colores que utiliza la interfaz 
+
+**Constantes:**
+
+- `TEMA_PREDETERMINADO`: guarda el nombre del tema que se utiliza al abrir el juego
+- `TEMAS`: diccionario que guarda los colores de los tres temas, oscuro, pastel y verde
+
+Cada tema contiene las siguientes claves:
+
+- `fondo_ventana`: color de fondo de la ventana
+- `fondo_panel`: color de los paneles
+- `texto`: color principal del texto
+- `texto_secundario`: color del texto secundario
+- `acento`: color para resaltar algunos componentes
+- `boton`: color de los botones
+- `boton_hover`: color de los botones cuando estan activos
+- `casilla_cubierta`: color de las casillas cubiertas
+- `casilla_descubierta`: color de las casillas descubiertas
+- `casilla_borde`: color contemplado para los bordes de las casillas
+- `mina`: color del simbolo de las minas
+- `fondo_mina`: color de fondo de las minas visibles
+- `bandera`: color de las banderas
+- `victoria`: color utilizado al ganar
+- `derrota`: color utilizado al perder
+- `numeros`: diccionario con los colores de los numeros del 1 al 8
+
+**Funciones:**
+
+- `obtener_tema(nombre)`: devuelve los colores del tema solicitado, si no recibe un nombre devuelve el tema predeterminado
+
+- `listar_temas()`: devuelve una lista con los nombres de los temas disponibles
+
+**Relación con otras clases:**
+
+Es utilizado por las clases de la vista para obtener los colores de la interfaz, `VentanaPrincipal` se encarga de guardar el tema seleccionado y comunicarlo a los demas componentes
