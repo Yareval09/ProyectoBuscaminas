@@ -12,6 +12,6 @@ class ColocacionMinas(ABC):
     """
 
     @abstractmethod
-    def colocar_minas(self, tablero: Tablero, cantidad_minas: int) -> None:
-        """Coloca `cantidad_minas` minas en el tablero."""
+    def colocar_minas(self, tablero: Tablero, cantidad_minas: int, excluidas=frozenset()) -> None:
+        """Coloca `cantidad_minas` minas en el tablero, sin usar las coordenadas `excluidas`."""
         pass
